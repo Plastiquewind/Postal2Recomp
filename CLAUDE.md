@@ -183,4 +183,9 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   which are about Steam's copy only.
 - A clean exit goes through ExitProcess, where the host ends the process at once. `android/game/leave.c` holds that until
   `GameActivity` has opened the launcher, or had it start the game again. Both were tried on the Retroid on 2026-12-28; Paradise
-  Lost starts there from the main menu with Turnip and shows its own menu; its levels and saves were not tried yet.
+  Lost starts there from the main menu with Turnip and shows its own menu. A new game plays its
+  film and first level there, saves by itself, and that save loads again, also with OpenGL ES (60 frames a second in the menu).
+  Saving by hand and Exit were not tried in Paradise Lost.
+- **Open: Start does not always open the pause menu.** In Paradise Lost's first level many presses of 150 ms, sent through adb, did
+  nothing, while most shorter and longer ones worked, with both renderers. Not known: the cause, whether a real button or
+  POSTAL 2 itself is affected, and whether Windows does the same.
