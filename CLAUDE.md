@@ -108,8 +108,9 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   `RECOMP_EH_ENTER`, which makes the optimising passes keep those two on the safe path.
 - The plans of the optimised build come from `tools/protocol_plans.py`, not from the shared `call_protocol.py`: 13 functions
   of the two Microsoft runtimes jump into the middle of another one's frame, which only this game's tool knows. The
-  optimised build decodes all music exactly like the originals (`tests/test_music_decoder.py`); it has not run on a device
-  yet. `--no-call-protocol` builds the plain one, to compare.
+  optimised build decodes all music exactly like the originals (`tests/test_music_decoder.py`); it ran on the Retroid
+  on 2026-12-27 in the main menu and four levels without a crash, for less than a minute each. The physics code's `longjmp` was
+  not seen in those runs. `--no-call-protocol` builds the plain one, to compare.
 - The processor has to be an Intel one with SSE2 and nothing newer (`android/game/cpu.c`): the 3DNow! code of
   `D3DDrv.dll` and the SSE4.2 code of `msvcr120.dll` are not lifted.
 - `android/game/desktop.c` answers what the engine's window classes ask of a desktop. Most of it does nothing on purpose.
@@ -118,8 +119,9 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   `EastMall`. The controller works there in the main menu, the pause menu and play (sticks, right trigger, RB, Start, A, B,
   D-pad). Sound reaches Android's mixer without
   gaps, stops on Home and resumes on return, by Android's own counters, and the user found it good by ear.
-  Near the shed at the start of `suburbs-3`, looking towards the town, the frame rate fell to about 40, also in a run
-  without sound.
+  The start of `suburbs-3`, looking towards the house and the town, is limited by the game's one thread: 41 to 47 frames a
+  second with the plain build, 49 to 55 with the optimised one (two runs). Its profile there is flat; the largest single
+  function (`sub_984705D0`, `Engine.dll`) has 8%. Forest and mall hold 60, `ngt-suburbs-1` 57 to 59.
 - On-screen controls: the shared `TouchPad` with this port's own places, swipes sent as mouse movement (`LOOK_SPEED` in
   `GameActivity.java`), a finger on LT or RT that also turns the view, LS (crouch) that stays held after one tap until the
   next or a menu, and only the D-pad, A and B in menus (B is the only way
