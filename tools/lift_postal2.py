@@ -172,6 +172,12 @@ def merged_data_roots(pe, extents, starts):
     whose site lies outside every known function extent is data; its target is
     a root when it is not inside a known body, not a PE data directory, and
     decodes as code.
+
+    A target inside a known body is refused because the targets of a switch look
+    the same. A run of adjacent pointers that no `jmp [register * 4 + table]`
+    names is no switch, though, but a vtable or an initializer table, and the
+    scan has taken the bodies of its entries for a part of their neighbours:
+    those count.
     """
     base = pe.OPTIONAL_HEADER.ImageBase
     heads = [lo for lo, _ in extents]
@@ -207,7 +213,24 @@ def merged_data_roots(pe, extents, starts):
             refused.add(pointer)
         else:
             roots.add(pointer)
-    return roots, len(refused)
+    sites = sorted(s for s in relocations if is_code(pe, s) and not inside_extent(s) and not inside_extent(s + 3))
+    switches = {struct.unpack("<I", m.group(1))[0]
+                for m in re.finditer(rb"\xff[\x24\xa4][\x80-\xbf\x85\x8d\x95\x9d\xad\xb5\xbd](.{4})", image, re.S)}
+    runs = []
+    for site in sites:
+        if runs and site == runs[-1][-1] + 4 and site not in switches:
+            runs[-1].append(site)
+        else:
+            runs.append([site])
+    for run_ in runs:
+        if run_[0] in switches:
+            continue
+        targets = {struct.unpack_from("<I", image, site - base)[0] for site in run_}
+        for pointer in targets & refused:
+            if (pointer not in relocations and not any(lo <= pointer < hi for lo, hi in directories)
+                    and looks_like_code(image, base, pointer, relocations)):
+                roots.add(pointer)
+    return roots, len(refused - roots)
 
 
 def jump_stubs(pe, functions):
@@ -229,6 +252,28 @@ def jump_stubs(pe, functions):
         if target not in direct:
             stubs[address] = target
     return stubs
+
+
+def guest_setjmp(pe, out, expected):
+    """Calls of the import _setjmp3 set the landing pad in the function that makes them (android/game/guest_setjmp.h)."""
+    base, raw = pe.OPTIONAL_HEADER.ImageBase, pe.get_memory_mapped_image()
+    slots = [i.address for d in pe.DIRECTORY_ENTRY_IMPORT for i in d.imports if i.name == b"_setjmp3"]
+    calls = [f"RECOMP_CALL(sub_{base + m.start():08X});" for slot in slots
+             for m in re.finditer(re.escape(b"\xff\x25" + struct.pack("<I", slot)), raw)]
+    count = 0
+    for path in out.glob("functions_*.c") if calls else ():
+        text = path.read_text(encoding="utf-8")
+        found = sum(text.count(call) for call in calls)
+        if found:
+            count += found
+            for call in calls:
+                text = text.replace(call, "RECOMP_GUEST_SETJMP();")
+            include = '#include "functions.h"\n'
+            if text.count(include) != 1:
+                raise ValueError(f"{path}: no place for guest_setjmp.h")
+            path.write_text(text.replace(include, include + '#include "guest_setjmp.h"\n'), encoding="utf-8")
+    if count != expected:
+        raise ValueError(f"{count} calls of _setjmp3, expected {expected}")
 
 
 def run(log, *command):
@@ -287,7 +332,9 @@ def lift(spec):
         return va in starts or (i >= 0 and va < reach[i])
     kept = {r for r in roots if known(r)}
     if spec.get("merged_rdata"):
-        merged, refused = merged_data_roots(pe, extents, starts)
+        raw = pe.get_memory_mapped_image()      # padding of zeros decodes too, and would hide the table behind it
+        solid = [(lo, hi) for lo, hi in extents if raw[lo - base:lo - base + 2] != b"\0\0"]
+        merged, refused = merged_data_roots(pe, solid, starts)
         print(f"{name}: {len(merged - kept)} roots from data merged into code, {refused} refused")
         kept |= merged
     tables = {int(t["address"], 0): (int(t["first_index"]), int(t["count"])) for t in spec.get("jump_tables", [])}
@@ -307,6 +354,7 @@ def lift(spec):
     for old in out.glob("functions_*.c"):
         if old.name not in report["sources"]:
             old.unlink()
+    guest_setjmp(pe, out, spec.get("setjmp_calls", 0))
     report.update(status="GENERATED", module=file, original_sha256=spec["sha256"],
                   image_sha256=digest(image.read_bytes()), rejected_entries=rejected,
                   dropped_roots=[hex(r) for r in sorted(roots - kept)], jump_stubs=len(stubs),

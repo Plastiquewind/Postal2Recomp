@@ -98,10 +98,16 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - The two runtimes keep their read-only data inside `.text` (`merged_rdata` in `config/modules.json`), so some of their
   strings and tables are lifted as if they were code. Those bodies are never called; they are most of the explicit traps
   that `audit_traps.py` counts there.
-- Not lifted: `OpenGLDrv.dll`, `Editor.dll`, `UWeb.dll`, `encvag.dll`, `DefOpenAL32.dll`, `steam_api.dll`. `Engine.dll`
-  imports 10 functions of `steam_api.dll`, which the game layer has to answer.
-- The physics code calls `_setjmp3` and `longjmp`. The calling function needs a landing pad; nothing here
-  does that yet.
+- Not lifted: `OpenGLDrv.dll`, `Editor.dll`, `UWeb.dll`, `encvag.dll`, `DefOpenAL32.dll`, `steam_api.dll`. The 10 functions
+  that `Engine.dll` imports from `steam_api.dll` are answered as without Steam (`android/game/steam.c`).
+- The physics code calls `_setjmp3` and `longjmp`. The driver puts a landing pad into the two functions that do
+  (`setjmp_calls` in `config/modules.json`, `android/game/guest_setjmp.h`). `call_protocol.py` has not been tried on
+  those two; builds so far use `--no-call-protocol`.
+- The processor has to be an Intel one with SSE2 and nothing newer (`android/game/cpu.c`): the 3DNow! code of
+  `D3DDrv.dll` and the SSE4.2 code of `msvcr120.dll` are not lifted.
+- `android/game/desktop.c` answers what the engine's window classes ask of a desktop. Most of it does nothing on purpose.
+- State on 2026-12-27: on the Retroid Pocket 5 the game loads its `Startup` level and stops at `Direct3DCreate8`, which
+  nothing answers yet, about 7 seconds after the start.
 - The game has its own Xbox controller support (XInput), with the bindings in `System/User.ini`.
 - Two of the engine's own switches: `-lazy` loads sounds when first used, `-norunaway` lets the
   `LowerParadise3` level start (its scripts pass the engine's limit of a million steps in one frame). Neither is set

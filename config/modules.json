@@ -18,7 +18,8 @@
       "exe": false,
       "path": "System/Engine.dll",
       "source": "game",
-      "plain_copies": 1
+      "plain_copies": 1,
+      "setjmp_calls": 2
     },
     {
       "name": "fire",
@@ -85,7 +86,19 @@
       "exe": false,
       "path": "System/BaseFX.dll",
       "source": "game",
-      "plain_copies": 1
+      "plain_copies": 1,
+      "jump_tables": [
+        {
+          "address": "0x98b2d604",
+          "first_index": -7,
+          "count": 8
+        },
+        {
+          "address": "0x98b2ef04",
+          "first_index": -7,
+          "count": 8
+        }
+      ]
     },
     {
       "name": "d3ddrv",
@@ -104,7 +117,19 @@
       "base": "0x98c40000",
       "exe": false,
       "path": "System/FPSGame.dll",
-      "source": "game"
+      "source": "game",
+      "jump_tables": [
+        {
+          "address": "0x98c52de4",
+          "first_index": -7,
+          "count": 8
+        },
+        {
+          "address": "0x98c545e4",
+          "first_index": -7,
+          "count": 8
+        }
+      ]
     },
     {
       "name": "shell",
@@ -113,7 +138,19 @@
       "base": "0x98ce0000",
       "exe": false,
       "path": "System/Shell.dll",
-      "source": "game"
+      "source": "game",
+      "jump_tables": [
+        {
+          "address": "0x98ce84a4",
+          "first_index": -7,
+          "count": 8
+        },
+        {
+          "address": "0x98ce9c94",
+          "first_index": -7,
+          "count": 8
+        }
+      ]
     },
     {
       "name": "msvcr120",
@@ -123,7 +160,19 @@
       "exe": false,
       "path": "System/msvcr120.dll",
       "source": "windows",
-      "merged_rdata": true
+      "merged_rdata": true,
+      "jump_tables": [
+        {
+          "address": "0x98d1f0d4",
+          "first_index": -7,
+          "count": 8
+        },
+        {
+          "address": "0x98d1f4f4",
+          "first_index": -7,
+          "count": 8
+        }
+      ]
     },
     {
       "name": "msvcp120",
@@ -162,5 +211,6 @@
       "path": "System/vorbisfile.dll",
       "source": "game"
     }
-  ]
+  ],
+  "jump_tables_note": "The tail tables of the CRT's memcpy and memmove: indexed by a negative count (-7 to 0), which the decoder cannot bound."
 }

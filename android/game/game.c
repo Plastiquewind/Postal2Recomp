@@ -4,8 +4,8 @@
 #include "port_game.h"
 
 /* System DLLs the game imports that the host answers without a file (besides the host's own list in pe.c). */
-const char *const port_game_pseudo_dlls[] = { "" };
-const size_t port_game_pseudo_dll_count = 0;
+const char *const port_game_pseudo_dlls[] = { "steam_api.dll", "xinput9_1_0.dll" };   /* steam.c, desktop.c */
+const size_t port_game_pseudo_dll_count = 2;
 
 /* Imports of one DLL answered by another, e.g. {"msvcr80.dll", "msvcr90.dll"}. */
 const port_dll_alias port_game_dll_aliases[] = { {"", ""} };

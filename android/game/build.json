@@ -13,6 +13,9 @@
   "optnone_lines": {},
   "optnone_default": 12000,
   "x87_slot_modules": [],
-  "wraps": {},
+  "wraps": {
+    "sub_98D28E94": "guest_setjmp.c: longjmp of msvcr120.dll jumps to the pad of the function that called setjmp",
+    "void_cpuid": "cpu.c (a host function): the processor is an Intel one with SSE2 only"
+  },
   "same_unit_wraps": []
 }
