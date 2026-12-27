@@ -90,7 +90,8 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 
 - The game is Unreal Engine 2 and draws through `D3DDrv.dll`, which uses **Direct3D 8**. `"direct3d8": true` in
   `android/game/build.json` brings DXVK's d3d8 library along: `dxvk/bridge8.cpp` in android-port-native-libs and
-  `host/d3d8_dxvk.inc` in the host, both on their `try/direct3d8` branches. There is no OpenGL ES renderer for it.
+  `host/d3d8_dxvk.inc` in the host, both on their `try/direct3d8` branches. The host's own OpenGL ES
+  renderer draws it too (`host/d3d8_*.inc`); `VOID_RENDERER` chooses, and anything but `dxvk` is OpenGL ES.
 - `System/*.dll` and `System/Postal2.exe` import `MSVCR120.dll` and `MSVCP120.dll`. Both are lifted, from the copies in
   `C:/Windows/SysWOW64`, pinned by hash like the game's files.
 - The modules lie at fixed addresses (`0x98000000` and up, `config/modules.json`). The executable is large-address-aware, so addresses above 2 GB are valid.
@@ -108,7 +109,8 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   `D3DDrv.dll` and the SSE4.2 code of `msvcr120.dll` are not lifted.
 - `android/game/desktop.c` answers what the engine's window classes ask of a desktop. Most of it does nothing on purpose.
 - State on 2026-12-27: on the Retroid Pocket 5 with Turnip, the main menu and the start of `suburbs-3` draw correctly by eye
-  at 60 frames a second in 1920 x 1080. No sound (`ALAudio.dll` looks for `DefOpenAL32.dll`), no play with a controller yet.
+  at 60 frames a second in 1920 x 1080; OpenGL ES gives the same pictures there and in `forest`, `ngt-suburbs-1` and
+  `EastMall`. In `EastMall` one Turnip screenshot of three was broken (missing objects, stray pixels); cause unknown. No sound (`ALAudio.dll` looks for `DefOpenAL32.dll`), no play with a controller yet.
 - `android/game/menu_ads.c` leaves the advertisement and the web buttons out of the main menu, through a changed copy of
   `System/Shell.u` in `userdata/Overlay`.
 - To start in a level, put this line into `userdata/env.txt`; the map has to come before the switches:
