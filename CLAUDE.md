@@ -111,7 +111,8 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - State on 2026-12-27: on the Retroid Pocket 5 with Turnip, the main menu and the start of `suburbs-3` draw correctly by eye
   at 60 frames a second in 1920 x 1080; OpenGL ES gives the same pictures there and in `forest`, `ngt-suburbs-1` and
   `EastMall`. The controller works there in the main menu, the pause menu and play (sticks, right trigger, RB, Start, A, B,
-  D-pad). Sound opened and played in the menu by the log; nobody has listened to it yet, and pausing it is not checked.
+  D-pad). Sound reaches Android's mixer without
+  gaps, stops on Home and resumes on return, by Android's own counters; nobody has listened to it yet.
   Near the shed at the start of `suburbs-3`, looking towards the town, the frame rate fell to about 40, also in a run
   without sound.
 - On-screen controls: the shared `TouchPad` with this port's own places, swipes sent as mouse movement (`LOOK_SPEED` in
@@ -127,6 +128,8 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - Never pipe `dumpsys media.audio_flinger` into a command that may stop reading early (`head`, a failing `grep`): on the
   Retroid that kills the Android sound service. After four such restarts on 2026-12-27 the fast (MMAP) sound output failed at
   every start (`MMAP pcm_start failed`, `context creation failed`) and the game ran silent. Write the dump to a file first.
+  A restart of the device ended that: Android then refused the MMAP path when it was opened (status -38) and gave the game the
+  normal output instead, with about 90 ms of latency.
 - `android/game/menu_ads.c` leaves the advertisement and the web buttons out of the main menu, through a changed copy of
   `System/Shell.u` in `userdata/Overlay`.
 - To start in a level, put this line into `userdata/env.txt`; the map has to come before the switches:
