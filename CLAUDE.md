@@ -2,7 +2,7 @@
 
 A native Android ARM64 port of POSTAL 2 (Steam PC build, app id 223470): the game's x86 executable and DLLs are statically recompiled to C, compiled
 for ARM64 with a Win32 / Direct3D 9 host, and rendered through DXVK (on the device's Vulkan driver or a bundled Mesa
-Turnip) or OpenGL ES. The architecture and pitfalls shared by every port are in
+Turnip, or Mesa PanVK on Mali GPUs) or OpenGL ES. The architecture and pitfalls shared by every port are in
 [android-port-devkit](https://github.com/Plastiquewind/android-port-devkit): read its `docs/ARCHITECTURE.md` and
 `docs/PITFALLS.md` from a clone next to this repository (`../android-port-devkit/docs/`), or on GitHub where there is
 none.
@@ -38,6 +38,7 @@ needs a stronger one, say so and let the user switch.
 ## Build
 
 ```powershell
+python ext/android-port-native-libs/tools/fetch_panvk.py   # once: the PanVK driver for Mali GPUs
 python tools/check_toolchain.py                         # an APK without the game
 python tools/lift_postal2.py [--module NAME]             # analysis/ and generated/, from the installed Steam game
 python ext/android-port-build/tools/make_pe_tables.py   # after any lift
@@ -144,11 +145,18 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   every start (`MMAP pcm_start failed`, `context creation failed`) and the game ran silent. Write the dump to a file first.
   A restart of the device ended that: Android then refused the MMAP path when it was opened (status -38) and gave the game the
   normal output instead, with about 90 ms of latency.
+- **PanVK (Mali GPUs), experimental, not run with this game yet** (2026-12-28): the same launcher entry and driver as in the
+  other ports; Direct3D 8 reaches it through the same DXVK. The Retroid has an Adreno GPU, where the launcher hides it, so it
+  needs a Mali phone. With this build Turnip and OpenGL ES hold 60 at the start of `suburbs-3` on the Retroid, one short run
+  each.
+- **Open: the D-pad changes values in the Video menu.** Moving up or down past a list or a slider also changes it: window
+  mode, brightness, contrast and gamma each moved on. Seen on the Retroid on 2026-12-28 with injected presses; the cause and
+  whether Windows does the same are not known.
 - `android/game/game_files.c` changes the game's files before the game opens them; `python tests/test_game_files.py` checks it
   on the PC. A changed copy of `System/Shell.u` in `userdata/Overlay` leaves the advertisement and the web buttons out of the
   main menu and "Use OpenGL Renderer" out of the Video menu. That checkbox made every later start end with code 1, because
   `OpenGLDrv.dll` is not lifted; so `System/Postal2.ini` also gets `D3DDrv.D3DRenderDevice` back at each start when it names
-  the OpenGL one.
+  the OpenGL one. Checked on the Retroid on 2026-12-28, with Restore Defaults and Apply Changes in that menu.
 - To start in a level, put this line into `userdata/env.txt`; the map has to come before the switches:
   `VOID_COMMAND_LINE="C:\Games\POSTAL2Complete\System\Postal2.exe" suburbs-3.fuk -nostartupmovies`. Without the launcher,
   `VOID_RENDERER=dxvk`, `VOID_DXVK_TURNIP=1` and `VOID_VULKAN_DRIVER=turnip` there choose Turnip.
