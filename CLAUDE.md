@@ -95,6 +95,9 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - The modules lie at fixed addresses (`0x98000000` and up, `config/modules.json`). The executable is large-address-aware, so addresses above 2 GB are valid.
 - `tools/lift_postal2.py` changes one jump in the engine's memcpy (`plain_copies` in `config/modules.json`), which
   otherwise jumps into the middle of a row of instructions.
+- The two runtimes keep their read-only data inside `.text` (`merged_rdata` in `config/modules.json`), so some of their
+  strings and tables are lifted as if they were code. Those bodies are never called; they are most of the explicit traps
+  that `audit_traps.py` counts there.
 - Not lifted: `OpenGLDrv.dll`, `Editor.dll`, `UWeb.dll`, `encvag.dll`, `DefOpenAL32.dll`, `steam_api.dll`. `Engine.dll`
   imports 10 functions of `steam_api.dll`, which the game layer has to answer.
 - The physics code calls `_setjmp3` and `longjmp`. The calling function needs a landing pad; nothing here
