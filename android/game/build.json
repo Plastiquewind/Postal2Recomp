@@ -10,12 +10,14 @@
   "library": "postal2",
   "apk": "postal2.apk",
   "edition": "postal2",
+  "direct3d8": true,
   "optnone_lines": {},
   "optnone_default": 12000,
   "x87_slot_modules": [],
   "wraps": {
     "sub_98D28E94": "guest_setjmp.c: longjmp of msvcr120.dll jumps to the pad of the function that called setjmp",
-    "void_cpuid": "cpu.c (a host function): the processor is an Intel one with SSE2 only"
+    "void_cpuid": "cpu.c (a host function): the processor is an Intel one with SSE2 only",
+    "void_files_init": "menu_ads.c (a host function): the main menu without its advertisement and web buttons"
   },
   "same_unit_wraps": []
 }
