@@ -58,7 +58,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private TouchPad touchPad;
     private FpsOverlay fpsOverlay;
     private boolean surfaceReady, started;
-    private int displayWidth, displayHeight;
+    private int displayWidth, displayHeight, fpsLimit = 60;
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
@@ -89,7 +89,26 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             return;
         }
         SystemInfo.gpuStrings = GameActivity::nativeGpuStrings;
+        limitFrameRate(android.system.Os.getenv("PORT_OPTION_FPS_LIMIT"));
         createTouchPad();
+    }
+
+    /** The launcher's fps_limit: a number, or "display" for the highest rate this screen has, and never above that. The
+     *  screen is asked for its lowest rate that is not below the limit, so 30 and 40 keep 60 Hz. */
+    private void limitFrameRate(String chosen) {
+        android.view.Display display = getWindowManager().getDefaultDisplay();
+        android.view.Display.Mode current = display.getMode();
+        java.util.TreeSet<Integer> rates = new java.util.TreeSet<>();
+        for (android.view.Display.Mode mode : display.getSupportedModes())
+            if (mode.getPhysicalWidth() == current.getPhysicalWidth() && mode.getPhysicalHeight() == current.getPhysicalHeight())
+                rates.add(Math.round(mode.getRefreshRate()));
+        int highest = rates.isEmpty() ? 60 : rates.last();
+        int wanted = "display".equals(chosen) ? highest : chosen != null && chosen.matches("[0-9]{1,3}") ? Integer.parseInt(chosen) : 60;
+        fpsLimit = Math.max(10, Math.min(wanted, highest));
+        Integer rate = rates.ceiling(fpsLimit);
+        WindowManager.LayoutParams window = getWindow().getAttributes();
+        window.preferredRefreshRate = rate != null ? rate : highest;
+        getWindow().setAttributes(window);
     }
 
     /** The on-screen controls (port.json: touch_controls, touch_controls_alpha; in the environment since Launch.attach). */
@@ -144,7 +163,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         File userdata = new File(getExternalFilesDir(null), "userdata");
         if (!userdata.isDirectory() && !userdata.mkdirs()) { refuse("Cannot create " + userdata); return; }
         String renderer = launch != null && launch.renderer() != null ? launch.renderer() : "gles";
-        int error = nativeConfigure(60, getIntent().getIntExtra("queryWaitUs", 0), getIntent().getIntExtra("precacheWaitUs", 50), false);
+        int error = nativeConfigure(fpsLimit, getIntent().getIntExtra("queryWaitUs", 0), getIntent().getIntExtra("precacheWaitUs", 50), false);
         /* The game looks for a controller only while it starts, and asks for its state each frame only if it found one: the
            on-screen controls count as one, hidden ones too, so that its menus can be told from play. */
         nativeTouchPad(true, 0, 0, 0, 0, 0, 0, 0);
@@ -159,7 +178,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             float scale = FpsCounter.hudScale(getResources().getDisplayMetrics().density);
             if (counter == FpsCounter.FRAME_RATE) fpsOverlay = FpsOverlay.frameRateOnly(this, scale, GameActivity::nativeFrameTimes);
             else fpsOverlay = new FpsOverlay(this, scale, GameActivity::nativeFrameTimes, counter == FpsCounter.SYSTEM
-                ? new SystemInfo(this, renderer, displayWidth, displayHeight, 60,
+                ? new SystemInfo(this, renderer, displayWidth, displayHeight, fpsLimit,
                     getDisplay() != null ? getDisplay().getRefreshRate() : 0) : null);
             root.addView(fpsOverlay, 1, new FrameLayout.LayoutParams(-1, -1));
             fpsOverlay.start();

@@ -127,6 +127,50 @@
   },
   "options": [
     {
+      "key": "fps_limit",
+      "page": "display",
+      "type": "choice",
+      "default": "60",
+      "title": {
+        "en": "Frame rate limit"
+      },
+      "hint": {
+        "en": "A lower limit gives steadier frame pacing, less heat and longer battery life. Never above the screen's refresh rate."
+      },
+      "choices": [
+        {
+          "value": "30",
+          "title": {
+            "en": "30 fps"
+          }
+        },
+        {
+          "value": "40",
+          "title": {
+            "en": "40 fps"
+          }
+        },
+        {
+          "value": "45",
+          "title": {
+            "en": "45 fps"
+          }
+        },
+        {
+          "value": "60",
+          "title": {
+            "en": "60 fps"
+          }
+        },
+        {
+          "value": "display",
+          "title": {
+            "en": "The screen's highest refresh rate"
+          }
+        }
+      ]
+    },
+    {
       "key": "fps_counter",
       "page": "display",
       "type": "choice",

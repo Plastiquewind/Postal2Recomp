@@ -131,6 +131,13 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   touch on the Retroid on 2026-12-27 and found both good, then chose the present places (LT above RT, LB and RB below it, LS
   and RS mirrored), which were tried there with injected touches. The game's weapon list appears under LS and RS for a moment.
   Screens narrower than 1.75:1 get other places for LB and RB; no such device was tried, nor any phone.
+- Launcher options: only what the game's own menus cannot change (the user's decision, 2026-12-28). Resolution, brightness
+  and detail are in the game's Video and Performance menus, so the launcher has the frame rate limit and no resolution or
+  graphics option. Measured on the Retroid in the main menu: 30, 45 and 60 with OpenGL ES, 30 with Turnip. Rates above 60 were
+  not tried. The game's resolution list changes the picture at once with both renderers.
+- **Open: "Use OpenGL Renderer" in the game's Video menu locks the player out.** It writes
+  `RenderDevice=OpenGLDrv.OpenGLRenderDevice` into `System/Postal2.ini`; `OpenGLDrv.dll` is not lifted, so every later start
+  ends with code 1 until the line is `D3DDrv.D3DRenderDevice` again.
 - Sound: `ALAudio.dll` loads `DefOpenAL32.dll`, which `port_game_dll_aliases` turns into the host's OpenAL Soft. It opens
   the device by an old Windows name (`DirectSound`), which the host takes for the default one. Music is Ogg Vorbis,
   decoded by the lifted DLLs; `python tests/test_music_decoder.py` compares them with the originals on the PC (needs a
