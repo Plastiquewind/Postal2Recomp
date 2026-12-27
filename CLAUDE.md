@@ -140,8 +140,14 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - **Languages:** Steam's language packages replace files, so one installation has one language. The Russian one (depot 223479,
   compared on 2026-12-28) brings 145 files, 614 MB: `.int` texts and `Localization.txt` in `System`, the disclaimer
   `Postal2Splash.bmp`, 15 sound and 19 texture packages. `Shell.u`, the programs and the DLLs stay the same, so
-  `game_files.c` and the lifted code fit it; it has not been played here. Its Paradise Lost package holds only a `Version.ini`. The
-  other languages were not looked at. The subtitles' language is a setting of its own in the game's menu.
+  `game_files.c` and the lifted code fit it; it has not been played here. Its Paradise Lost package holds only a `Version.ini`.
+  Checked against Steam on 2026-12-28 (file lists and samples, read-only): Simplified Chinese 223481 (838 MB, with voices), Spanish 223483,
+  Turkish 223484 and Portuguese 223485 (259 MB each, texts and textures only) bring no programs, maps or `Shell.u` either, and each
+  has its own disclaimer picture. Paradise Lost has a Chinese package of its own (360965, 167 MB). The subtitles' language is
+  a setting of its own in the game's menu.
+- **Steam downloads:** all 100 sampled parts of each language package are packed with LZMA; the base game's (223478, 223474) are LZMA
+  with some Zstandard and ZIP. The shared launcher unpacks only ZIP so far. The game's saves are Steam Auto-Cloud (PC folders), which
+  the launcher leaves alone.
 - Launcher options: only what the game's own menus cannot change (the user's decision, 2026-12-28). Resolution, brightness
   and detail are in the game's Video and Performance menus, so the launcher has the frame rate limit and no resolution or
   graphics option. Measured on the Retroid in the main menu: 30, 45 and 60 with OpenGL ES, 30 with Turnip. Rates above 60 were
