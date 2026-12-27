@@ -136,6 +136,14 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   and detail are in the game's Video and Performance menus, so the launcher has the frame rate limit and no resolution or
   graphics option. Measured on the Retroid in the main menu: 30, 45 and 60 with OpenGL ES, 30 with Turnip. Rates above 60 were
   not tried. The game's resolution list changes the picture at once with both renderers.
+- The settings menu over the running game is the shared `OverlayMenu` (approved and built 2026-12-28): the frame rate limit, the
+  FPS counter, the on-screen controls and their opacity, all at once in effect, and the editor for the buttons' places
+  (`userdata/touch-layout.txt`). The renderer needs a new start and stays in the launcher; the game sets no rumble (`WinDrv.dll`
+  imports only `XInputGetState`), and the camera is swipes only. Back opens this menu and no longer reaches the game as
+  Escape; a short Select reaches it when the button is let go. Tried on the Retroid with OpenGL ES and Turnip, in `suburbs-3`, over
+  the pause menu and in Paradise Lost's main menu: the game and its sound stand still, also after Home, and held or pressed
+  buttons and sticks do not reach the game. After the menu closes, the map's "Press ... to continue" showed keyboard keys instead
+  of the pad's button; whether the next press on the pad brings that back was not looked at.
 - Sound: `ALAudio.dll` loads `DefOpenAL32.dll`, which `port_game_dll_aliases` turns into the host's OpenAL Soft. It opens
   the device by an old Windows name (`DirectSound`), which the host takes for the default one. Music is Ogg Vorbis,
   decoded by the lifted DLLs; `python tests/test_music_decoder.py` compares them with the originals on the PC (needs a

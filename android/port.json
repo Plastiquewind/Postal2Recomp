@@ -12,6 +12,7 @@
     "allFilesAccess": true,
     "autoLaunch": false,
     "adrenoOnly": true,
+    "overlayMenu": true,
     "processes": {
       "launcher": ":launcher"
     },
@@ -198,7 +199,7 @@
       "type": "choice",
       "default": "0",
       "title": {
-        "en": "FPS counter in the top left corner of the game (every renderer)"
+        "en": "FPS counter"
       },
       "choices": [
         {
