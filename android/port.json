@@ -276,6 +276,20 @@
       }
     }
   ],
+  "cleanup": {
+    "categories": [
+      {
+        "id": "multiplayer",
+        "part": "game",
+        "title": {
+          "en": "Multiplayer (ShareThePain)"
+        },
+        "globs": [
+          "ShareThePain/"
+        ]
+      }
+    ]
+  },
   "hints": {
     "gameFiles": "Game data: the folder of the installed Steam game (POSTAL2Complete), with its System, Maps and Textures folders, or a ZIP archive of it."
   }

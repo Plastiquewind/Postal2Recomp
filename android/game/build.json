@@ -16,8 +16,10 @@
   "x87_slot_modules": [],
   "wraps": {
     "sub_98D28E94": "guest_setjmp.c: longjmp of msvcr120.dll jumps to the pad of the function that called setjmp",
+    "sub_98486620": "steam.c: LevelInfo.IsSteamBuild says no, so achievements are read from the settings",
+    "void_process_exit": "leave.c (a host function): a clean end goes to GameActivity, which opens the launcher or starts the other game",
     "void_cpuid": "cpu.c (a host function): the processor is an Intel one with SSE2 only",
-    "void_files_init": "game_files.c (a host function): menus without advertisement, web buttons and the OpenGL renderer, which is also taken out of Postal2.ini"
+    "void_files_init": "game_files.c (a host function): menus that fit the port, no OpenGL renderer in the settings, and which of the two games starts (program.c)"
   },
   "same_unit_wraps": []
 }

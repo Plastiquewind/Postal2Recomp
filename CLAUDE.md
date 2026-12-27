@@ -154,7 +154,8 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   whether Windows does the same are not known.
 - `android/game/game_files.c` changes the game's files before the game opens them; `python tests/test_game_files.py` checks it
   on the PC. A changed copy of `System/Shell.u` in `userdata/Overlay` leaves the advertisement and the web buttons out of the
-  main menu and "Use OpenGL Renderer" out of the Video menu. That checkbox made every later start end with code 1, because
+  main menu and "Use OpenGL Renderer" out of the Video menu, says "Exit" instead of "Quit to Desktop" in the pause
+  menu, and drops "Yes + Create Shortcut" before Paradise Lost. The OpenGL checkbox made every later start end with code 1, because
   `OpenGLDrv.dll` is not lifted; so `System/Postal2.ini` also gets `D3DDrv.D3DRenderDevice` back at each start when it names
   the OpenGL one. Checked on the Retroid on 2026-12-28, with Restore Defaults and Apply Changes in that menu.
 - To start in a level, put this line into `userdata/env.txt`; the map has to come before the switches:
@@ -167,4 +168,19 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - Two of the engine's own switches: `-lazy` loads sounds when first used, `-norunaway` lets the
   `LowerParadise3` level start (its scripts pass the engine's limit of a million steps in one frame). Neither is set
   here; test before adding one.
-- Paradise Lost and the multiplayer game (`ShareThePain`) have executables and DLLs of their own and are not covered.
+- **Paradise Lost** runs on the same lifted code: its `ParadiseLost.exe` and DLLs are byte for byte the main game's (SHA-256,
+  2026-12-28), and only the program's name and folder decide which settings, menus, maps and saves the engine takes. The main
+  menu's entry calls `UWindowsClient::LaunchDLC`, which ends in `ShellExecuteW`; `android/game/program.c` leaves a note in
+  userdata, `GameActivity` has the launcher start the game again, and that start names the other program
+  (`port_game_program` in the host). To start it by hand, `touch userdata/next-program` less than a minute before. The game
+  offers it only when `Paradise Lost/` is in the game folder. `python tests/test_program.py` checks this on the PC.
+- **Multiplayer** (`ShareThePain`, a program and DLLs of its own) is out for now, by the user's decision (2026-12-28): no menu
+  entry, also after the console's `ShowMP`, and the launcher's cleanup offers the folder. The game plays without it.
+- **Achievements** are the game's own as well as Steam's. This version always calls itself a Steam build and then reads them
+  from Steam at each start, so without Steam they were forgotten. `steam.c` answers `LevelInfo.IsSteamBuild` with no: they come
+  from `[...AchievementManager]` in the settings, where the game already writes them. That also removes "Purge Workshop".
+  Seen on the Retroid on 2026-12-28: unlocked ones show in the list after a start. The engine then logs "INVALID STATS" warnings,
+  which are about Steam's copy only.
+- A clean exit goes through ExitProcess, where the host ends the process at once. `android/game/leave.c` holds that until
+  `GameActivity` has opened the launcher, or had it start the game again. Both were tried on the Retroid on 2026-12-28; Paradise
+  Lost itself was not, because its files are not there yet.

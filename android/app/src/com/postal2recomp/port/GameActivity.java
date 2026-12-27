@@ -44,6 +44,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     /** The cursor of the game's menus at a fraction of the screen (android/game/play_state.c). */
     static native void nativeMenuPointer(float x, float y);
     static native void nativeMouseWheel(int delta);
+    static native boolean nativeEnded();
     static native int nativeTouchPadState();
     static native boolean nativeTouchPad(boolean active, int buttons, int leftTrigger, int rightTrigger,
                                          int lx, int ly, int rx, int ry);
@@ -190,11 +191,12 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
      *  without one, else its exit code. */
     private final Runnable progress = new Runnable() {
         @Override public void run() {
-            int result = nativeStatus();
+            int result = nativeEnded() ? 0 : nativeStatus();
             if (result == Integer.MAX_VALUE) {
                 status.setVisibility(View.GONE);
                 if (launch != null) launch.firstFrame(root);
             } else if (result != Integer.MIN_VALUE) {
+                if (result == 0 && launch != null && restart()) return;
                 if (launch != null) launch.exited(result);
                 status.setText("The game stopped: code " + result + ". Log: userdata/" + PortConfig.LOG_FILE);
                 status.setVisibility(View.VISIBLE);
@@ -203,6 +205,18 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             handler.postDelayed(this, 500);
         }
     };
+
+    /** The note the game leaves when the player starts Paradise Lost from the main menu (android/game/program.c). */
+    private static final String NEXT_PROGRAM = "next-program";
+
+    /** Has the launcher start the game again at once, in a new process, when the game asked for that. */
+    private boolean restart() {
+        if (!new File(getExternalFilesDir(null), "userdata/" + NEXT_PROGRAM).isFile()) return false;
+        launch.exiting(0, launch.distribution());
+        finishAndRemoveTask();
+        android.os.Process.killProcess(android.os.Process.myPid());
+        return true;
+    }
 
     private void refuse(String message) {
         if (launch != null) launch.failed(message);

@@ -21,3 +21,16 @@ STEAM(SteamAPI_GetHSteamUser, 0)
 STEAM(SteamInternal_FindOrCreateUserInterface, 0)
 /* The argument is {initializer, counter, interface pointer}; the result is the address of the pointer, which stays 0. */
 STEAM(SteamInternal_ContextInit, ARG(0) + 8)
+
+/* LevelInfo.IsSteamBuild, which this version of the game always answers with yes. Its scripts then ask Steam at each start
+ * which achievements are unlocked, get no answer, and forget what the player had, although they also keep it in the settings
+ * (AchievementManager.StatsReady). As a build without Steam they read it from there. The Options menu also loses "Purge
+ * Workshop", and the lists of maps say "custom" instead of "Workshop". */
+extern void __real_sub_98486620(void);
+void __wrap_sub_98486620(void);
+void __wrap_sub_98486620(void)
+{
+    const uint32_t result = MEM32(g_esp + 8u);
+    __real_sub_98486620();                                  /* steps the script on */
+    MEM32(result) = 0;
+}

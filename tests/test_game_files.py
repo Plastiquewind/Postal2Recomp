@@ -24,6 +24,7 @@ MAIN = r'''
 #include <stdio.h>
 #include <stdlib.h>
 #include <sys/stat.h>
+void program_init(const char *d) { (void)d; }
 void void_log(const char *f, ...) { va_list a; va_start(a, f); vprintf(f, a); va_end(a); putchar('\n'); }
 int __real_void_files_init(const char *g, const char *d) { (void)d; mkdir(g, 0775); return 7; }
 int __wrap_void_files_init(const char *g, const char *d);
@@ -39,6 +40,10 @@ int main(int n, char **v)
 '''
 DIRECT3D, OPENGL = b"\nRenderDevice=D3DDrv.D3DRenderDevice\r\n", b"\nRenderDevice=OpenGLDrv.OpenGLRenderDevice\r\n"
 CHECKBOX = 0xFC87F
+SHORTCUT = 0xB3BED
+PARADISE_LOST = 0x108214
+# Where each change lies, and how many bytes may differ.
+CHANGES = ((0x10863B, 3), (CHECKBOX, 15), (0x1081E1, 1), (SHORTCUT, 17), (0x37290, 15), (0x21874, 1), (0x21898, 1))
 
 
 def wsl(path):
@@ -97,13 +102,17 @@ class GameFiles(unittest.TestCase):
         cls.settings = (GAME / "System/Postal2.ini").read_bytes().replace(OPENGL, DIRECT3D)
         assert cls.settings.count(DIRECT3D) == 1
 
-    def start(self, shell, settings, archive=False):
+    def start(self, shell, settings, archive=False, paradise_lost=None):
         """The files as the game would find them: the menus' copy, the settings in the folder, and what was logged."""
         base = OUT / self.id().split(".")[-1]
         game, data = base / "game", base / "data"
         data.mkdir(parents=True, exist_ok=True)
         arguments = [wsl(game), wsl(data)]
         files = {name: content for name, content in (("System/Shell.u", shell), ("System/Postal2.ini", settings)) if content is not None}
+        if paradise_lost is not None:
+            files["Paradise Lost/System/PLGame.u"] = b"installed"
+            files["Paradise Lost/System/ParadiseLost.ini"] = paradise_lost
+        self.paradise_lost = game / "Paradise Lost/System/ParadiseLost.ini"
         if archive:
             body, records = b"", b""
             for name, content in files.items():
@@ -124,14 +133,42 @@ class GameFiles(unittest.TestCase):
         return read(data / "Overlay/System/Shell.u"), read(game / "System/Postal2.ini"), said
 
     def test_menus_and_untouched_settings(self):
-        menus, settings, said = self.start(self.shell, self.settings)
+        menus, settings, said = self.start(self.shell, self.settings, paradise_lost=self.settings)
         self.assertEqual((len(self.shell), "", self.settings), (len(menus), said, settings))
         changed = [i for i, (a, b) in enumerate(zip(self.shell, menus)) if a != b]
-        self.assertTrue(all(0x10863B <= i < 0x10863E or CHECKBOX <= i < CHECKBOX + 15 for i in changed), changed)
+        self.assertTrue(all(any(at <= i < at + size for at, size in CHANGES) for i in changed), changed)
+        self.assertTrue(all(menus[at] != self.shell[at] or at == 0x37290 for at, _ in CHANGES))
+        self.assertEqual(b"\x10Exit" + b"\0" * 12, menus[0x3728F:0x372A0])
+        for question in (b"Are you sure you want to exit?\0", b"Are you sure you want to quit?\0"):
+            self.assertIn(question, menus)
         before, after = self.shell[CHECKBOX:CHECKBOX + 15], menus[CHECKBOX:CHECKBOX + 15]
         self.assertEqual((27, 27), (script_size(before), script_size(after)))
         # The jump goes where the `if (PlatformIsWindows())` around both checkboxes ends: right behind this statement.
         self.assertEqual(b"\x07" + after[1:3], self.shell[CHECKBOX - 22:CHECKBOX - 19])
+
+    def test_no_desktop_shortcut(self):
+        menus = self.start(self.shell, self.settings, paradise_lost=self.settings)[0]
+        before, after = self.shell[SHORTCUT:SHORTCUT + 17], menus[SHORTCUT:SHORTCUT + 17]
+        self.assertEqual((32, 32), (script_size(before), script_size(after)))
+        # The jump goes behind the statement: the size of what comes before it in the script, and its own.
+        script = self.shell.rindex(struct.pack("<I", 146), 0, SHORTCUT) + 4          # the function has 146 bytes in memory
+        self.assertEqual(self.script_offset(script, SHORTCUT) + 32, struct.unpack("<H", after[1:3])[0])
+
+    def script_offset(self, start, end):
+        """For the assignments before the statement, whose values are bytes, variables and one call of the parent class."""
+        self.assertEqual("0f01122c06 0f010a2402 1b1b015531011201 0a16 0f01012c06 0f01042402".replace(" ", ""), self.shell[start:end].hex())
+        return 8 + 8 + (1 + 4 + 3 * 5 + 1) + 8 + 8
+
+    def test_paradise_lost_is_offered_when_installed(self):
+        self.assertEqual(0x06, self.start(self.shell, self.settings)[0][PARADISE_LOST])
+        self.assertEqual(0x07, self.start(self.shell, self.settings, paradise_lost=self.settings)[0][PARADISE_LOST])
+        self.assertEqual(0x07, self.start(self.shell, self.settings, archive=True, paradise_lost=self.settings)[0][PARADISE_LOST])
+
+    def test_paradise_lost_gets_direct3d_too(self):
+        for archive in (False, True):
+            with self.subTest(archive=archive):
+                self.start(self.shell, self.settings, archive=archive, paradise_lost=self.settings.replace(DIRECT3D, OPENGL))
+                self.assertEqual(self.settings, self.paradise_lost.read_bytes())
 
     def test_opengl_becomes_direct3d(self):
         for name, wrong in (("as written", OPENGL), ("other case", OPENGL.lower())):
