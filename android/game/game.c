@@ -8,8 +8,10 @@ const char *const port_game_pseudo_dlls[] = { "steam_api.dll", "xinput9_1_0.dll"
 const size_t port_game_pseudo_dll_count = 2;
 
 /* Imports of one DLL answered by another, e.g. {"msvcr80.dll", "msvcr90.dll"}. */
-const port_dll_alias port_game_dll_aliases[] = { {"", ""} };
-const size_t port_game_dll_alias_count = 0;
+const port_dll_alias port_game_dll_aliases[] = {
+    {"DefOpenAL32.dll", "openal32.dll"},   /* the game's own copy of OpenAL: the host's OpenAL Soft (openal.c) */
+};
+const size_t port_game_dll_alias_count = 1;
 
 /* Registry values the game reads, e.g. its installation directory: {"HKLM\\Software\\Vendor\\Game",
  * "InstallDir", 1 (REG_SZ), 0, PORT_GAME_ROOT}; and every key that exists, parents included. */
