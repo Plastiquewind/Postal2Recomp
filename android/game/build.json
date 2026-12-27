@@ -17,7 +17,7 @@
   "wraps": {
     "sub_98D28E94": "guest_setjmp.c: longjmp of msvcr120.dll jumps to the pad of the function that called setjmp",
     "void_cpuid": "cpu.c (a host function): the processor is an Intel one with SSE2 only",
-    "void_files_init": "menu_ads.c (a host function): the main menu without its advertisement and web buttons"
+    "void_files_init": "game_files.c (a host function): menus without advertisement, web buttons and the OpenGL renderer, which is also taken out of Postal2.ini"
   },
   "same_unit_wraps": []
 }

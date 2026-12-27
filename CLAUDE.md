@@ -135,9 +135,6 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   and detail are in the game's Video and Performance menus, so the launcher has the frame rate limit and no resolution or
   graphics option. Measured on the Retroid in the main menu: 30, 45 and 60 with OpenGL ES, 30 with Turnip. Rates above 60 were
   not tried. The game's resolution list changes the picture at once with both renderers.
-- **Open: "Use OpenGL Renderer" in the game's Video menu locks the player out.** It writes
-  `RenderDevice=OpenGLDrv.OpenGLRenderDevice` into `System/Postal2.ini`; `OpenGLDrv.dll` is not lifted, so every later start
-  ends with code 1 until the line is `D3DDrv.D3DRenderDevice` again.
 - Sound: `ALAudio.dll` loads `DefOpenAL32.dll`, which `port_game_dll_aliases` turns into the host's OpenAL Soft. It opens
   the device by an old Windows name (`DirectSound`), which the host takes for the default one. Music is Ogg Vorbis,
   decoded by the lifted DLLs; `python tests/test_music_decoder.py` compares them with the originals on the PC (needs a
@@ -147,8 +144,11 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   every start (`MMAP pcm_start failed`, `context creation failed`) and the game ran silent. Write the dump to a file first.
   A restart of the device ended that: Android then refused the MMAP path when it was opened (status -38) and gave the game the
   normal output instead, with about 90 ms of latency.
-- `android/game/menu_ads.c` leaves the advertisement and the web buttons out of the main menu, through a changed copy of
-  `System/Shell.u` in `userdata/Overlay`.
+- `android/game/game_files.c` changes the game's files before the game opens them; `python tests/test_game_files.py` checks it
+  on the PC. A changed copy of `System/Shell.u` in `userdata/Overlay` leaves the advertisement and the web buttons out of the
+  main menu and "Use OpenGL Renderer" out of the Video menu. That checkbox made every later start end with code 1, because
+  `OpenGLDrv.dll` is not lifted; so `System/Postal2.ini` also gets `D3DDrv.D3DRenderDevice` back at each start when it names
+  the OpenGL one.
 - To start in a level, put this line into `userdata/env.txt`; the map has to come before the switches:
   `VOID_COMMAND_LINE="C:\Games\POSTAL2Complete\System\Postal2.exe" suburbs-3.fuk -nostartupmovies`. Without the launcher,
   `VOID_RENDERER=dxvk`, `VOID_DXVK_TURNIP=1` and `VOID_VULKAN_DRIVER=turnip` there choose Turnip.
