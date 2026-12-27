@@ -28,6 +28,7 @@ void program_init(const char *d) { (void)d; }
 void void_log(const char *f, ...) { va_list a; va_start(a, f); vprintf(f, a); va_end(a); putchar('\n'); }
 int __real_void_files_init(const char *g, const char *d) { (void)d; mkdir(g, 0775); return 7; }
 int __wrap_void_files_init(const char *g, const char *d);
+unsigned char *game_picture(const char *g, const char *name, size_t *size);
 int main(int n, char **v)
 {
     if (n > 3) {
@@ -35,6 +36,13 @@ int main(int n, char **v)
         snprintf(fd, sizeof fd, "%d", open(v[3], O_RDONLY));
         setenv("PORT_MOUNT_GAME", v[4], 1); setenv("PORT_MOUNT_FD_GAME", fd, 1); setenv("PORT_PART_GAME", v[1], 1);
     }
+    size_t size = 0;                                        /* as the activity does, before the host starts */
+    unsigned char *picture = game_picture(v[1], "/System/Postal2Splash.bmp", &size);
+    char out[1100];
+    snprintf(out, sizeof out, "%s/picture", v[2]);
+    FILE *f = picture ? fopen(out, "wb") : NULL;
+    if (f) { fwrite(picture, 1, size, f); fclose(f); }
+    free(picture);
     return __wrap_void_files_init(v[1], v[2]) != 7;
 }
 '''
@@ -88,6 +96,8 @@ def script_size(code):
 
 
 class GameFiles(unittest.TestCase):
+    picture = None                                          # the game's start picture, where a test wants one
+
     @classmethod
     def setUpClass(cls):
         shutil.rmtree(OUT, ignore_errors=True)
@@ -110,10 +120,13 @@ class GameFiles(unittest.TestCase):
         data.mkdir(parents=True, exist_ok=True)
         arguments = [wsl(game), wsl(data)]
         files = {name: content for name, content in (("System/Shell.u", shell), ("System/Postal2.ini", settings)) if content is not None}
+        if self.picture is not None:
+            files["System/Postal2Splash.bmp"] = self.picture
         if paradise_lost is not None:
             files["Paradise Lost/System/PLGame.u"] = b"installed"
             files["Paradise Lost/System/ParadiseLost.ini"] = paradise_lost
             files["Paradise Lost/System/Shell.int"] = self.texts
+        self.shown = data / "picture"
         self.changed_texts = data / "Overlay/Paradise Lost/System/Shell.int"
         self.paradise_lost = game / "Paradise Lost/System/ParadiseLost.ini"
         if archive:
@@ -189,6 +202,15 @@ class GameFiles(unittest.TestCase):
     def test_utf16_settings(self):
         text = lambda b: b"\xff\xfe" + b.decode("latin1").encode("utf-16-le")
         self.assertEqual(text(self.settings), self.start(self.shell, text(self.settings.replace(DIRECT3D, OPENGL)))[1])
+
+    def test_start_picture(self):
+        for archive in (False, True):
+            with self.subTest(archive=archive):
+                self.picture = (GAME / "System/Postal2Splash.bmp").read_bytes()
+                self.assertEqual(0x06, self.start(self.shell, self.settings, archive=archive)[0][CHECKBOX])
+                self.assertEqual(self.picture, self.shown.read_bytes())
+                self.shown.unlink()
+                shutil.rmtree(self.shown.parents[1])
 
     def test_archive(self):
         menus, settings, _ = self.start(self.shell, self.settings.replace(DIRECT3D, OPENGL), archive=True)

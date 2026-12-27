@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The same P for notifications. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp"
     android:viewportWidth="24" android:viewportHeight="24">
-  <path android:fillColor="#FFFFFF" android:pathData="M8,5 L19,12 L8,19 Z" />
+  <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+      android:pathData="M3.8,2.5 L12.92,2.5 C17.86,2.5 20.52,4.78 20.52,8.2 C20.52,11.62 17.86,13.9 12.92,13.9 L10.64,13.9 L10.64,18.84 L13.3,18.84 L13.3,21.5 L3.8,21.5 L3.8,18.84 L6.46,18.84 L6.46,5.16 L3.8,5.16 Z M10.64,5.16 L12.92,5.16 C15.2,5.16 16.34,6.3 16.34,8.2 C16.34,10.1 15.2,11.24 12.92,11.24 L10.64,11.24 Z" />
 </vector>

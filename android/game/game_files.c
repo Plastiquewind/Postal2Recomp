@@ -99,6 +99,16 @@ static uint8_t *game_file(const char *game, const zm_mount *zip, const char *nam
     return data;
 }
 
+/* The same before the host has started, for the activity (splash.c). The caller frees it. */
+uint8_t *game_picture(const char *game, const char *name, size_t *size);
+uint8_t *game_picture(const char *game, const char *name, size_t *size)
+{
+    zm_mount *zip = zm_from_env("game");
+    uint8_t *data = game_file(game, zip, name, size);
+    zm_close(zip);
+    return data;
+}
+
 /* All of it or nothing: the old file stays until the new one is complete. */
 static int write_file(const char *path, const uint8_t *data, size_t size)
 {

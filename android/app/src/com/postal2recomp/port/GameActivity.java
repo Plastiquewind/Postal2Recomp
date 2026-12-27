@@ -1,6 +1,8 @@
 package com.postal2recomp.port;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.hardware.input.InputManager;
 import android.os.Bundle;
 import android.os.Handler;
@@ -13,6 +15,7 @@ import android.view.Surface;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 import java.io.File;
 import java.io.IOException;
@@ -60,12 +63,15 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
                                          int lx, int ly, int rx, int ry);
     static native long nativeFrameTimes(int[] intervalsUs);
     static native String nativeGpuStrings();
+    /** The picture the PC game shows while it starts, from the player's files (android/game/splash.c); null without one. */
+    static native byte[] nativeSplash(boolean paradiseLost);
 
     private final Handler handler = new Handler();
     private final GameInput input = new GameInput();
     private Launch launch;
     private FrameLayout root;
     private TextView status;
+    private ImageView splash;
     private TouchPad touchPad;
     private TouchPad.Options padOptions;
     private OverlayMenu overlay;
@@ -102,9 +108,31 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             refuse("Game storage: " + error.getMessage());
             return;
         }
+        showSplash();
         SystemInfo.gpuStrings = GameActivity::nativeGpuStrings;
         limitFrameRate(android.system.Os.getenv("PORT_OPTION_FPS_LIMIT"));
         createTouchPad();
+    }
+
+    /** The game's own start picture until its first frame, whole and with black around it: it is mostly text. */
+    private void showSplash() {
+        File note = new File(getExternalFilesDir(null), "userdata/" + NEXT_PROGRAM);
+        byte[] file = nativeSplash(note.isFile() && System.currentTimeMillis() - note.lastModified() < 60000);
+        Bitmap picture = file == null ? null : BitmapFactory.decodeByteArray(file, 0, file.length);
+        if (picture == null) return;
+        splash = new ImageView(this);
+        splash.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        splash.setBackgroundColor(0xFF000000);
+        splash.setImageBitmap(picture);
+        root.addView(splash, 1, new FrameLayout.LayoutParams(-1, -1));
+        status.setVisibility(View.GONE);
+    }
+
+    private void hideSplash(long fadeMs) {
+        if (splash == null) return;
+        ImageView shown = splash;
+        splash = null;
+        shown.animate().alpha(0f).setDuration(fadeMs).withEndAction(() -> root.removeView(shown)).start();
     }
 
     /** The launcher's fps_limit: a number, or "display" for the highest rate this screen has, and never above that. The
@@ -268,11 +296,13 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             int result = nativeEnded() ? 0 : nativeStatus();
             if (result == Integer.MAX_VALUE) {
                 status.setVisibility(View.GONE);
+                hideSplash(250);
                 if (launch != null) launch.firstFrame(root);
                 if (overlay == null && launch != null && launch.overlayMenu()) addOverlay();
             } else if (result != Integer.MIN_VALUE) {
                 if (result == 0 && launch != null && restart()) return;
                 if (launch != null) launch.exited(result);
+                hideSplash(0);
                 status.setText("The game stopped: code " + result + ". Log: userdata/" + PortConfig.LOG_FILE);
                 status.setVisibility(View.VISIBLE);
                 return;
@@ -295,7 +325,9 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     private void refuse(String message) {
         if (launch != null) launch.failed(message);
+        hideSplash(0);
         status.setText(message);
+        status.setVisibility(View.VISIBLE);
     }
 
     @Override public void surfaceCreated(SurfaceHolder holder) { nativeSurface(holder.getSurface()); surfaceReady = true; startIfReady(); }

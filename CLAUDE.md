@@ -132,6 +132,16 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   touch on the Retroid on 2026-12-27 and found both good, then chose the present places (LT above RT, LB and RB below it, LS
   and RS mirrored), which were tried there with injected touches. The game's weapon list appears under LS and RS for a moment.
   Screens narrower than 1.75:1 get other places for LB and RB; no such device was tried, nor any phone.
+- **Launcher art and loading screen** (approved and built 2026-12-28, not seen on a device yet): `tools/launcher_art.py` makes the icon
+  (the P and the 2 of the game's title) and the launcher's background from the installed game at build time. The background's
+  stone is only in the English `Textures/P2Misc_Full.utx`; with another language installed the tool takes the copy in
+  `game_pc/english/Textures`. Until the first frame `GameActivity` shows the picture the PC game shows at its start, from the
+  player's folder or ZIP (`android/game/splash.c`): `System/Postal2Splash.bmp`, or Paradise Lost's own.
+- **Languages:** Steam's language packages replace files, so one installation has one language. The Russian one (depot 223479,
+  compared on 2026-12-28) brings 145 files, 614 MB: `.int` texts and `Localization.txt` in `System`, the disclaimer
+  `Postal2Splash.bmp`, 15 sound and 19 texture packages. `Shell.u`, the programs and the DLLs stay the same, so
+  `game_files.c` and the lifted code fit it; it has not been played here. Its Paradise Lost package holds only a `Version.ini`. The
+  other languages were not looked at. The subtitles' language is a setting of its own in the game's menu.
 - Launcher options: only what the game's own menus cannot change (the user's decision, 2026-12-28). Resolution, brightness
   and detail are in the game's Video and Performance menus, so the launcher has the frame rate limit and no resolution or
   graphics option. Measured on the Retroid in the main menu: 30, 45 and 60 with OpenGL ES, 30 with Turnip. Rates above 60 were
