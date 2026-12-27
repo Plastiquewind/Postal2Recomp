@@ -1,9 +1,6 @@
-# <Game> Android port: notes for agents
+# POSTAL 2 Android port: notes for agents
 
-<!-- new-port: replace <Game>, <package>, <library>, <apk>, <log tag>, <log file>, <crash file>, <storage> and the
-     lift driver's name with this port's values, and delete this comment. -->
-
-A native Android ARM64 port of <Game>: the game's x86 executable and DLLs are statically recompiled to C, compiled
+A native Android ARM64 port of POSTAL 2 (Steam PC build, app id 223470): the game's x86 executable and DLLs are statically recompiled to C, compiled
 for ARM64 with a Win32 / Direct3D 9 host, and rendered through DXVK (on the device's Vulkan driver or a bundled Mesa
 Turnip) or OpenGL ES. The architecture and pitfalls shared by every port are in
 [android-port-devkit](https://github.com/Plastiquewind/android-port-devkit): read its `docs/ARCHITECTURE.md` and
@@ -41,9 +38,10 @@ needs a stronger one, say so and let the user switch.
 ## Build
 
 ```powershell
-python tools/check_toolchain.py
+python tools/check_toolchain.py                         # an APK without the game
+python tools/lift_postal2.py [--module NAME]             # analysis/ and generated/, from the installed Steam game
 python ext/android-port-build/tools/make_pe_tables.py   # after any lift
-python ext/android-port-build/tools/build_apk.py        # build/apk/<apk>, build/android/lib<library>.so
+python ext/android-port-build/tools/build_apk.py        # build/apk/postal2.apk, build/android/libpostal2.so
 ```
 
 A full build of a large game takes about 15 minutes; run long builds in the background. The analysis inputs and
@@ -51,11 +49,11 @@ A full build of a large game takes about 15 minutes; run long builds in the back
 
 ## Device
 
-Package `<package>`; userdata in `/sdcard/Android/data/<package>/files/userdata` (log `<log file>`, crash journal
-`<crash file>`, logcat tag `<log tag>`); game data in `<storage>/game`. Follow the devkit's `device-loop` skill:
+Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2recomp.port/files/userdata` (log `postal2.log`, crash journal
+`postal2-crash.txt`, logcat tag `Postal2`); game data in `/sdcard/Postal2/game`. Follow the devkit's `device-loop` skill:
 
 - `adb shell df -h /data` before every install; stop when space is short.
-- `adb install -r --no-incremental build/apk/<apk>`. Never uninstall and never lower the versionCode: both delete the
+- `adb install -r --no-incremental build/apk/postal2.apk`. Never uninstall and never lower the versionCode: both delete the
   player's saves and configuration.
 - Do not delete or change anything on the device beyond the install without asking.
 
@@ -89,3 +87,20 @@ Package `<package>`; userdata in `/sdcard/Android/data/<package>/files/userdata`
 
 <!-- Facts about this game that the code does not make obvious: crashes and their causes, settings that must keep a
      value, hooks and why they exist. -->
+
+- The game is Unreal Engine 2 and draws through `D3DDrv.dll`, which uses **Direct3D 8**. The shared host has only
+  Direct3D 9, so a Direct3D 8 path is needed before anything is drawn.
+- `System/*.dll` and `System/Postal2.exe` import `MSVCR120.dll` and `MSVCP120.dll`. Both are lifted, from the copies in
+  `C:/Windows/SysWOW64`, pinned by hash like the game's files.
+- The modules lie at fixed addresses (`0x98000000` and up, `config/modules.json`). The executable is large-address-aware, so addresses above 2 GB are valid.
+- `tools/lift_postal2.py` changes one jump in the engine's memcpy (`plain_copies` in `config/modules.json`), which
+  otherwise jumps into the middle of a row of instructions.
+- Not lifted: `OpenGLDrv.dll`, `Editor.dll`, `UWeb.dll`, `encvag.dll`, `DefOpenAL32.dll`, `steam_api.dll`. `Engine.dll`
+  imports 10 functions of `steam_api.dll`, which the game layer has to answer.
+- The physics code calls `_setjmp3` and `longjmp`. The calling function needs a landing pad; nothing here
+  does that yet.
+- The game has its own Xbox controller support (XInput), with the bindings in `System/User.ini`.
+- Two of the engine's own switches: `-lazy` loads sounds when first used, `-norunaway` lets the
+  `LowerParadise3` level start (its scripts pass the engine's limit of a million steps in one frame). Neither is set
+  here; test before adding one.
+- Paradise Lost and the multiplayer game (`ShareThePain`) have executables and DLLs of their own and are not covered.

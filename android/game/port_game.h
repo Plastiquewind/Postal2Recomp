@@ -1,4 +1,4 @@
-/* port_game.h of this port: fill in every TODO.
+/* port_game.h of the POSTAL 2 port.
  *
  * What the generic host (android-win32-d3d9-host/host) needs to know about the game it runs. The host includes it as
  * "port_game.h"; the definitions it declares live in the game layer's C files (template/game.c). */
@@ -8,28 +8,28 @@
 #include <stdint.h>
 
 /* ------------------------------------------------------------ identity */
-#define PORT_GAME_NAME "My Game"                            /* TODO: for logs */
+#define PORT_GAME_NAME "POSTAL 2"                          /* for logs */
 /* Android log tag (logcat) and the files the host writes into userdata. */
-#define PORT_LOG_TAG "MyGame"                               /* TODO */
-#define PORT_LOG_FILE "mygame.log"                          /* TODO */
-#define PORT_CRASH_FILE "mygame-crash.txt"                  /* TODO */
+#define PORT_LOG_TAG "Postal2"
+#define PORT_LOG_FILE "postal2.log"
+#define PORT_CRASH_FILE "postal2-crash.txt"
 /* The Java package of the game's activity, for JNI names and FindClass: both spellings must match. */
-#define PORT_JAVA_PACKAGE "com/example/port"              /* TODO */
-#define PORT_JNI(cls, method) Java_com_example_port_##cls##_##method   /* TODO */
+#define PORT_JAVA_PACKAGE "com/postal2recomp/port"
+#define PORT_JNI(cls, method) Java_com_postal2recomp_port_##cls##_##method
 
 /* ------------------------------------------------------- guest layout */
 /* The installation directory as the guest sees it, the executable's folder below it and its name. */
-#define PORT_GAME_ROOT "C:\\Games\\MyGame"                  /* TODO */
-#define PORT_GAME_BIN "Binaries"                            /* TODO */
-#define PORT_GAME_EXE "MyGame.exe"                          /* TODO */
+#define PORT_GAME_ROOT "C:\\Games\\POSTAL2Complete"
+#define PORT_GAME_BIN "System"                              /* the game reads ..\\Maps and so on from here */
+#define PORT_GAME_EXE "Postal2.exe"
 #define PORT_GAME_EXE_PATH PORT_GAME_ROOT "\\" PORT_GAME_BIN "\\" PORT_GAME_EXE
 /* The arguments after the executable when nothing else gives a command line. */
-#define PORT_GAME_ARGS ""                                   /* TODO */
+#define PORT_GAME_ARGS ""
 /* The game's data and userdata when no launcher passes folders (the command-line build). */
-#define PORT_GAME_STORAGE "/sdcard/MyGame"                  /* TODO */
+#define PORT_GAME_STORAGE "/sdcard/Postal2"
 
 /* ---------------------------------------------------------- platform */
-#define PORT_STEAM_APP_ID 0u                                /* TODO: the Steam app id, 0 without Steam */
+#define PORT_STEAM_APP_ID 223470u                           /* Steam app id of POSTAL 2 */
 /* Stack of guest threads. Large lifted bodies compiled without optimisation need more. */
 #define PORT_HOST_STACK_SIZE (64u << 20)
 /* 1: Turnip renders in sysmem unless the player's turnip-flags.txt says "gmem". */

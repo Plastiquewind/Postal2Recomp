@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "app": {
-    "label": "My Game",
-    "title": "My Game",
-    "logTag": "MyGame",
-    "storage": "MyGame",
+    "label": "POSTAL 2",
+    "title": "POSTAL 2",
+    "logTag": "Postal2",
+    "storage": "Postal2",
     "github": "",
     "languages": [
       "en"
@@ -44,8 +44,8 @@
   "distributions": [
     {
       "id": "game",
-      "title": "My Game",
-      "activity": "com.example.port.GameActivity",
+      "title": "POSTAL 2",
+      "activity": "com.postal2recomp.port.GameActivity",
       "renderers": [
         "dxvk-turnip",
         "dxvk",
@@ -57,9 +57,16 @@
           "title": "Game data",
           "folder": "{storage}/game",
           "fixed": false,
-          "marker": "TODO/GameData/",
+          "marker": "System/Postal2Game.u",
           "required": [
-            "TODO/GameData/"
+            "System/Postal2Game.u",
+            "System/Engine.u",
+            "System/Default.ini",
+            "Maps/",
+            "Textures/",
+            "Sounds/",
+            "StaticMeshes/",
+            "Animations/"
           ],
           "mount": true
         }
@@ -156,6 +163,6 @@
     }
   ],
   "hints": {
-    "gameFiles": "TODO: which folder of the installed PC game to choose."
+    "gameFiles": "Game data: the folder of the installed Steam game (POSTAL2Complete), with its System, Maps and Textures folders, or a ZIP archive of it."
   }
 }
