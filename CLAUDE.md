@@ -151,7 +151,8 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   each.
 - **Open: the D-pad changes values in the Video menu.** Moving up or down past a list or a slider also changes it: window
   mode, brightness, contrast and gamma each moved on. Seen on the Retroid on 2026-12-28 with injected presses; the cause and
-  whether Windows does the same are not known.
+  whether Windows does the same are not known. Those presses may have carried a stray number pad 6 ("Injected gamepad presses"
+  below), which could be what moved the values: try again with plain presses or a real D-pad first.
 - `android/game/game_files.c` changes the game's files before the game opens them; `python tests/test_game_files.py` checks it
   on the PC. A changed copy of `System/Shell.u` in `userdata/Overlay` leaves the advertisement and the web buttons out of the
   main menu and "Use OpenGL Renderer" out of the Video menu, says "Exit" instead of "Quit to Desktop" in the pause
