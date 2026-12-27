@@ -116,8 +116,10 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - To start in a level, put this line into `userdata/env.txt`; the map has to come before the switches:
   `VOID_COMMAND_LINE="C:\Games\POSTAL2Complete\System\Postal2.exe" suburbs-3.fuk -nostartupmovies`. Without the launcher,
   `VOID_RENDERER=dxvk`, `VOID_DXVK_TURNIP=1` and `VOID_VULKAN_DRIVER=turnip` there choose Turnip.
-- The controller is only read with `UseJoystick=True` in `[WinDrv.WindowsClient]` of `System/Postal2.ini`.
-- The game has its own Xbox controller support (XInput), with the bindings in `System/User.ini`.
+- The game has its own Xbox controller support (XInput, `xinput9_1_0.dll`), with the bindings in `System/User.ini`. It
+  asks for a controller once, when `WinDrv.dll` creates its window, and then sets `UseJoystick` and `UseXboxJoystick` in
+  `System/Postal2.ini` itself. So `GameInput.java` announces an attached pad before the game starts; a pad first
+  connected later works only after a restart, unless the game has seen one before. The game sets no rumble.
 - Two of the engine's own switches: `-lazy` loads sounds when first used, `-norunaway` lets the
   `LowerParadise3` level start (its scripts pass the engine's limit of a million steps in one frame). Neither is set
   here; test before adding one.

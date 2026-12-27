@@ -1,10 +1,12 @@
 package com.postal2recomp.port;
 
 import android.app.Activity;
+import android.hardware.input.InputManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.view.Gravity;
 import android.view.KeyEvent;
+import android.view.MotionEvent;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.view.Surface;
@@ -22,8 +24,7 @@ import port.app.SystemInfo;
 
 /** The game's activity: the launcher starts it with the chosen renderer and folders (Launch), it loads the native
  *  library (the lifted game and the Win32 host), hands it the surface and the userdata folder, and reports the
- *  game's state back to the launcher. A starting point: add the game's controls, settings and text input here
- *  (see the Arkham City port's GameActivity for a full one). */
+ *  game's state back to the launcher. A gamepad goes through GameInput. */
 public final class GameActivity extends Activity implements SurfaceHolder.Callback {
     /* The host's entry points (android-win32-d3d9-host, host/android_main.c); PORT_JNI in port_game.h must name
        this package and class. */
@@ -39,6 +40,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     static native String nativeGpuStrings();
 
     private final Handler handler = new Handler();
+    private final GameInput input = new GameInput();
     private Launch launch;
     private FrameLayout root;
     private TextView status;
@@ -83,6 +85,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (!userdata.isDirectory() && !userdata.mkdirs()) { refuse("Cannot create " + userdata); return; }
         String renderer = launch != null && launch.renderer() != null ? launch.renderer() : "gles";
         int error = nativeConfigure(60, getIntent().getIntExtra("queryWaitUs", 0), getIntent().getIntExtra("precacheWaitUs", 50), false);
+        input.announce();   /* the game looks for a controller only while it starts */
         if (error == 0) error = nativeStart(userdata.getAbsolutePath(), renderer, false, displayWidth, displayHeight, 0);
         if (error != 0) { refuse("Could not start the game thread: " + error); return; }
         started = true;
@@ -130,14 +133,42 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         nativeSurface(holder.getSurface());
         startIfReady();
     }
-    @Override public void surfaceDestroyed(SurfaceHolder holder) { surfaceReady = false; nativeSurface(null); }
-    @Override protected void onResume() { super.onResume(); nativePause(false); if (fpsOverlay != null) fpsOverlay.start(); }
-    @Override protected void onPause() { if (fpsOverlay != null) fpsOverlay.stop(); nativePause(true); super.onPause(); }
+    @Override public void surfaceDestroyed(SurfaceHolder holder) { surfaceReady = false; input.release(); nativeSurface(null); }
+    @Override public void onWindowFocusChanged(boolean focused) {
+        super.onWindowFocusChanged(focused);
+        if (!started) return;
+        if (focused) input.announce(); else input.release();
+    }
+
+    /** A controller that comes is shown to the game at once; one that goes lets go of everything it held. */
+    private final InputManager.InputDeviceListener devices = new InputManager.InputDeviceListener() {
+        @Override public void onInputDeviceAdded(int id) { if (started) input.announce(); }
+        @Override public void onInputDeviceChanged(int id) { }
+        @Override public void onInputDeviceRemoved(int id) { if (started) input.release(); }
+    };
+
+    @Override protected void onResume() {
+        super.onResume();
+        ((InputManager) getSystemService(INPUT_SERVICE)).registerInputDeviceListener(devices, handler);
+        nativePause(false);
+        if (fpsOverlay != null) fpsOverlay.start();
+    }
+    @Override protected void onPause() {
+        ((InputManager) getSystemService(INPUT_SERVICE)).unregisterInputDeviceListener(devices);
+        if (started) input.release();
+        if (fpsOverlay != null) fpsOverlay.stop();
+        nativePause(true);
+        super.onPause();
+    }
     @Override protected void onDestroy() { handler.removeCallbacks(progress); super.onDestroy(); }
 
-    /** Keyboard keys go to the game as Windows virtual-key codes; extend the map (and add gamepad handling through
-     *  nativeGamepad) as the game needs. */
+    @Override public boolean dispatchGenericMotionEvent(MotionEvent event) {
+        return started && input.motion(event) || super.dispatchGenericMotionEvent(event);
+    }
+
+    /** Gamepad buttons go to the game as XInput (GameInput), keyboard keys as Windows virtual-key codes. */
     @Override public boolean dispatchKeyEvent(KeyEvent event) {
+        if (started && input.key(event)) return true;
         int vk = virtualKey(event.getKeyCode());
         if (vk != 0 && started) {
             nativeKey(vk, event.getAction() == KeyEvent.ACTION_DOWN);
