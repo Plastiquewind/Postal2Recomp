@@ -155,7 +155,8 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - `android/game/game_files.c` changes the game's files before the game opens them; `python tests/test_game_files.py` checks it
   on the PC. A changed copy of `System/Shell.u` in `userdata/Overlay` leaves the advertisement and the web buttons out of the
   main menu and "Use OpenGL Renderer" out of the Video menu, says "Exit" instead of "Quit to Desktop" in the pause
-  menu, and drops "Yes + Create Shortcut" before Paradise Lost. The OpenGL checkbox made every later start end with code 1, because
+  menu, and drops "Yes + Create Shortcut" before Paradise Lost. `Paradise Lost/System/Shell.int` replaces the texts of the two
+  questions before Exit and Quit Game there, so it gets a changed copy as well. The OpenGL checkbox made every later start end with code 1, because
   `OpenGLDrv.dll` is not lifted; so `System/Postal2.ini` also gets `D3DDrv.D3DRenderDevice` back at each start when it names
   the OpenGL one. Checked on the Retroid on 2026-12-28, with Restore Defaults and Apply Changes in that menu.
 - To start in a level, put this line into `userdata/env.txt`; the map has to come before the switches:
@@ -185,7 +186,9 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   `GameActivity` has opened the launcher, or had it start the game again. Both were tried on the Retroid on 2026-12-28; Paradise
   Lost starts there from the main menu with Turnip and shows its own menu. A new game plays its
   film and first level there, saves by itself, and that save loads again, also with OpenGL ES (60 frames a second in the menu).
-  Saving by hand and Exit were not tried in Paradise Lost.
-- **Open: Start does not always open the pause menu.** In Paradise Lost's first level many presses of 150 ms, sent through adb, did
-  nothing, while most shorter and longer ones worked, with both renderers. Not known: the cause, whether a real button or
-  POSTAL 2 itself is affected, and whether Windows does the same.
+  With OpenGL ES, saving by hand into a slot, loading that
+  save and Exit to the launcher work there too, and POSTAL 2 starts normally afterwards.
+- **Injected gamepad presses:** `input gamepad keyevent --duration 150 KEYCODE_...` does not hold the key on the Retroid (Android
+  13). Its `input` does not know `--duration` and sends the number as a key of its own: 150 is number pad 6, which opens
+  Paradise Lost's inventory and so keeps Start from opening the pause menu. Leave `--duration` out there; plain presses
+  opened the menu 8 times out of 8. `ext/android-port-build/tools/pad.sh` still has this fault.

@@ -101,6 +101,7 @@ class GameFiles(unittest.TestCase):
         cls.shell = (GAME / "System/Shell.u").read_bytes()
         cls.settings = (GAME / "System/Postal2.ini").read_bytes().replace(OPENGL, DIRECT3D)
         assert cls.settings.count(DIRECT3D) == 1
+        cls.texts = (GAME / "Paradise Lost/System/Shell.int").read_bytes()
 
     def start(self, shell, settings, archive=False, paradise_lost=None):
         """The files as the game would find them: the menus' copy, the settings in the folder, and what was logged."""
@@ -112,6 +113,8 @@ class GameFiles(unittest.TestCase):
         if paradise_lost is not None:
             files["Paradise Lost/System/PLGame.u"] = b"installed"
             files["Paradise Lost/System/ParadiseLost.ini"] = paradise_lost
+            files["Paradise Lost/System/Shell.int"] = self.texts
+        self.changed_texts = data / "Overlay/Paradise Lost/System/Shell.int"
         self.paradise_lost = game / "Paradise Lost/System/ParadiseLost.ini"
         if archive:
             body, records = b"", b""
@@ -163,6 +166,14 @@ class GameFiles(unittest.TestCase):
         self.assertEqual(0x06, self.start(self.shell, self.settings)[0][PARADISE_LOST])
         self.assertEqual(0x07, self.start(self.shell, self.settings, paradise_lost=self.settings)[0][PARADISE_LOST])
         self.assertEqual(0x07, self.start(self.shell, self.settings, archive=True, paradise_lost=self.settings)[0][PARADISE_LOST])
+
+    def test_paradise_lost_has_the_questions_without_capitals(self):
+        wanted = self.texts.replace(b"want to Exit?", b"want to exit?").replace(b"want to Quit?", b"want to quit?")
+        self.assertNotEqual(self.texts, wanted)
+        for archive in (False, True):
+            with self.subTest(archive=archive):
+                self.start(self.shell, self.settings, archive=archive, paradise_lost=self.settings)
+                self.assertEqual(wanted, self.changed_texts.read_bytes())
 
     def test_paradise_lost_gets_direct3d_too(self):
         for archive in (False, True):

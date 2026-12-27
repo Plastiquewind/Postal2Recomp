@@ -15,10 +15,12 @@
  * - "Quit to Desktop" in the pause menu reads "Exit", as in the main menu. A text keeps its length in the file, so zeros fill
  *   it up. The questions behind it and behind "Quit Game" lose the capital in "to Exit?" and "to Quit?".
  *
- * Paradise Lost has menus of its own (PLShell.u) that are built on these and read this same file.
+ * Paradise Lost has menus of its own (PLShell.u) that are built on these and read this same file. Its Paradise Lost/System/Shell.int
+ * replaces some of the texts, the two questions among them, so they lose their capital there as well.
  *
  * System/Postal2.ini and Paradise Lost/System/ParadiseLost.ini: a player who turned the OpenGL renderer on, here or on a
  * PC, gets the Direct3D one back. */
+#define _GNU_SOURCE                         /* memmem */
 #include "host.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,6 +29,7 @@
 #include <unistd.h>
 
 #define SCRIPT "/System/Shell.u"
+#define QUESTIONS "/Paradise Lost/System/Shell.int"
 #define PARADISE_LOST "/Paradise Lost/System/PLGame.u"         /* the file the game itself looks for */
 
 typedef struct {
@@ -115,14 +118,51 @@ static int installed(const char *game, const zm_mount *zip, const char *name)
     return !access(path, F_OK) || (zip && zm_find(zip, name + 1));
 }
 
+/* A changed file, `name` with its leading slash, goes where the host looks first; one that is there already stays. */
+static void put_over(const char *userdata, const char *name, const uint8_t *data, size_t size)
+{
+    char path[1100];
+    size_t old_size = 0;
+    snprintf(path, sizeof path, "%s/Overlay%s", userdata, name);
+    uint8_t *old = whole_file(path, &old_size);
+    if (!old || old_size != size || memcmp(old, data, size)) {
+        for (char *slash = path + strlen(userdata) + 1; (slash = strchr(slash, '/')) != NULL; ++slash) {
+            *slash = 0;
+            mkdir(path, 0775);
+            *slash = '/';
+        }
+        if (!write_file(path, data, size)) void_log("[game] could not write %s: the menus stay as they are", path);
+    }
+    free(old);
+}
+
+static void change_questions(const char *game, const zm_mount *zip, const char *userdata)
+{
+    static const char *const words[] = {"want to Exit?", "want to Quit?"};
+    size_t size = 0;
+    int made = 0;
+    uint8_t *data = game_file(game, zip, QUESTIONS, &size);
+    for (size_t i = 0; data && i < sizeof words / sizeof *words; ++i) {
+        uint8_t *at = memmem(data, size, words[i], strlen(words[i]));
+        if (at) { at[8] |= 0x20; ++made; }                  /* the capital */
+    }
+    if (made) put_over(userdata, QUESTIONS, data, size);
+    else {
+        char path[1100];
+        snprintf(path, sizeof path, "%s/Overlay" QUESTIONS, userdata);
+        unlink(path);
+    }
+    free(data);
+}
+
 static void change_menus(const char *game, const zm_mount *zip, const char *userdata)
 {
     const int paradise_lost = installed(game, zip, PARADISE_LOST);
-    char folder[1024], to[1100];
+    char to[1100];
     snprintf(to, sizeof to, "%s/Overlay" SCRIPT, userdata);
-    size_t size = 0, old_size = 0;
+    size_t size = 0;
     int made = 0;
-    uint8_t *data = game_file(game, zip, SCRIPT, &size), *old = NULL;
+    uint8_t *data = game_file(game, zip, SCRIPT, &size);
     for (size_t i = 0; i < sizeof changes / sizeof *changes; ++i) {
         const change_t *c = &changes[i];
         if (c->without_paradise_lost && paradise_lost) continue;
@@ -132,14 +172,7 @@ static void change_menus(const char *game, const zm_mount *zip, const char *user
         } else void_log("[game] Shell.u is %s: %s", data ? "another version" : "not readable", c->what);
     }
     if (!made) unlink(to);                                  /* a copy of an earlier version must not stand in for this one */
-    else if (!(old = whole_file(to, &old_size)) || old_size != size || memcmp(old, data, size)) {
-        snprintf(folder, sizeof folder, "%s/Overlay", userdata);
-        mkdir(folder, 0775);
-        snprintf(folder, sizeof folder, "%s/Overlay/System", userdata);
-        mkdir(folder, 0775);
-        if (!write_file(to, data, size)) void_log("[game] could not write %s: the menus stay as they are", to);
-    }
-    free(old);
+    else put_over(userdata, SCRIPT, data, size);
     free(data);
 }
 
@@ -201,6 +234,7 @@ int __wrap_void_files_init(const char *game, const char *data)
     const int result = __real_void_files_init(game, data);  /* makes the folder of a game in its ZIP */
     zm_mount *zip = zm_from_env("game");
     change_menus(game, zip, data);
+    change_questions(game, zip, data);
     direct3d_again(game, zip, "/System", "Postal2.ini");
     direct3d_again(game, zip, "/Paradise Lost/System", "ParadiseLost.ini");
     zm_close(zip);
