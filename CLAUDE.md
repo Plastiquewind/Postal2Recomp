@@ -112,15 +112,18 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   at 60 frames a second in 1920 x 1080; OpenGL ES gives the same pictures there and in `forest`, `ngt-suburbs-1` and
   `EastMall`. The controller works there in the main menu, the pause menu and play (sticks, right trigger, RB, Start, A, B,
   D-pad). Sound reaches Android's mixer without
-  gaps, stops on Home and resumes on return, by Android's own counters; nobody has listened to it yet.
+  gaps, stops on Home and resumes on return, by Android's own counters, and the user found it good by ear.
   Near the shed at the start of `suburbs-3`, looking towards the town, the frame rate fell to about 40, also in a run
   without sound.
 - On-screen controls: the shared `TouchPad` with this port's own places, swipes sent as mouse movement (`LOOK_SPEED` in
-  `GameActivity.java`), a finger on RT that also turns the view, and only the D-pad, A and B in menus (B is the only way
+  `GameActivity.java`), a finger on LT or RT that also turns the view, LS (crouch) that stays held after one tap until the
+  next or a menu, and only the D-pad, A and B in menus (B is the only way
   back there). `android/game/play_state.c` tells play from menus, the map and films, and puts the cursor of the menus where a
   finger is: the game adds up scaled mouse movement itself and never asks Windows for the pointer. The map ignores buttons
-  until its errands are written, then shows "Press ... to continue". Tried on the Retroid on 2026-12-27 with injected
-  touches, one finger at a time; not yet by hand, with two thumbs or on a phone.
+  until its errands are written, then shows "Press ... to continue". The user played with sound and
+  touch on the Retroid on 2026-12-27 and found both good, then chose the present places (LT above RT, LB and RB below it, LS
+  and RS mirrored), which were tried there with injected touches. The game's weapon list appears under LS and RS for a moment.
+  Screens narrower than 1.75:1 get other places for LB and RB; no such device was tried, nor any phone.
 - Sound: `ALAudio.dll` loads `DefOpenAL32.dll`, which `port_game_dll_aliases` turns into the host's OpenAL Soft. It opens
   the device by an old Windows name (`DirectSound`), which the host takes for the default one. Music is Ogg Vorbis,
   decoded by the lifted DLLs; `python tests/test_music_decoder.py` compares them with the originals on the PC (needs a

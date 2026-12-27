@@ -102,8 +102,19 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         } catch (NumberFormatException ignored) { }
         pad.camera = TouchPad.CAMERA_SWIPE;
         /* The game shows the weapon, its ammunition and the health in the upper right corner. */
-        pad.places = new PadLayout.Places().at("rt", 'r', 222, 'b', 128).circle("rt", 31).at("rb", 'r', 130, 't', 44);
-        pad.lookButtons = TouchPad.RT;
+        pad.places = new PadLayout.Places().at("rt", 'r', 222, 'b', 128).circle("rt", 31).at("lt", 'r', 200, 'b', 198).circle("lt", 25)
+            .circle("lb", 22).circle("rb", 22);
+        android.util.DisplayMetrics screen = new android.util.DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getRealMetrics(screen);
+        int wide = Math.max(screen.widthPixels, screen.heightPixels), high = Math.min(screen.widthPixels, screen.heightPixels);
+        if (wide >= high * 1.75f)
+            pad.places.at("lb", 'r', 247, 'b', 47).at("rb", 'r', 189, 'b', 47).at("ls", 'l', 303, 'b', 40).at("rs", 'r', 303, 'b', 40);
+        else   // a tablet has no room for that row: LB and RB go to the left of RT, LS and RS stay at their usual places
+            pad.places.at("lb", 'r', 282, 'b', 110).at("rb", 'r', 262, 'b', 178);
+        pad.lookButtons = TouchPad.LT | TouchPad.RT;
+        /* Crouching lasts as long as the button is held, and the thumb has to walk. */
+        pad.latch = TouchPad.LTHUMB;
+        pad.latchOneTap = true;
         /* The game's menus go back only by B. */
         pad.menuButtons = TouchPad.A | TouchPad.B | TouchPad.DPAD_UP | TouchPad.DPAD_DOWN | TouchPad.DPAD_LEFT | TouchPad.DPAD_RIGHT;
         touchPad = new TouchPad(this, new TouchPad.Host() {
