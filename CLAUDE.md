@@ -183,4 +183,4 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   which are about Steam's copy only.
 - A clean exit goes through ExitProcess, where the host ends the process at once. `android/game/leave.c` holds that until
   `GameActivity` has opened the launcher, or had it start the game again. Both were tried on the Retroid on 2026-12-28; Paradise
-  Lost itself was not, because its files are not there yet.
+  Lost starts there from the main menu with Turnip and shows its own menu; its levels and saves were not tried yet.
