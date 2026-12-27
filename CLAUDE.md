@@ -110,7 +110,7 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - `android/game/desktop.c` answers what the engine's window classes ask of a desktop. Most of it does nothing on purpose.
 - State on 2026-12-27: on the Retroid Pocket 5 with Turnip, the main menu and the start of `suburbs-3` draw correctly by eye
   at 60 frames a second in 1920 x 1080; OpenGL ES gives the same pictures there and in `forest`, `ngt-suburbs-1` and
-  `EastMall`. In `EastMall` one Turnip screenshot of three was broken (missing objects, stray pixels); cause unknown. No sound (`ALAudio.dll` looks for `DefOpenAL32.dll`), no play with a controller yet.
+  `EastMall`. No sound (`ALAudio.dll` looks for `DefOpenAL32.dll`), no play with a controller yet.
 - `android/game/menu_ads.c` leaves the advertisement and the web buttons out of the main menu, through a changed copy of
   `System/Shell.u` in `userdata/Overlay`.
 - To start in a level, put this line into `userdata/env.txt`; the map has to come before the switches:
