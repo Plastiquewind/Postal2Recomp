@@ -132,7 +132,8 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   touch on the Retroid on 2026-12-27 and found both good, then chose the present places (LT above RT, LB and RB below it, LS
   and RS mirrored), which were tried there with injected touches. The game's weapon list appears under LS and RS for a moment.
   Screens narrower than 1.75:1 get other places for LB and RB; no such device was tried, nor any phone.
-- **Launcher art and loading screen** (approved and built 2026-12-28, not seen on a device yet): `tools/launcher_art.py` makes the icon
+- **Launcher art and loading screen** (approved and built 2026-12-28; launcher and both start pictures seen on
+  the Retroid that day, the Russian one only in the PC test): `tools/launcher_art.py` makes the icon
   (the P and the 2 of the game's title) and the launcher's background from the installed game at build time. The background's
   stone is only in the English `Textures/P2Misc_Full.utx`; with another language installed the tool takes the copy in
   `game_pc/english/Textures`. Until the first frame `GameActivity` shows the picture the PC game shows at its start, from the
@@ -146,7 +147,9 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   has its own disclaimer picture. Paradise Lost has a Chinese package of its own (360965, 167 MB). The subtitles' language is
   a setting of its own in the game's menu.
 - **Steam downloads:** all 100 sampled parts of each language package are packed with LZMA; the base game's (223478, 223474) are LZMA
-  with some Zstandard and ZIP. The shared launcher unpacks only ZIP so far. The game's saves are Steam Auto-Cloud (PC folders), which
+  with some Zstandard and ZIP. Paradise Lost (360960, 3.0 GB, download 1.3 GB, all below `Paradise Lost/`) is LZMA in 500 samples, its
+  Windows programs with their `Default.ini` and `DefUser.ini` (360961) LZMA and Zstandard; Steam gives an owner of the add-on the
+  keys of both. The shared launcher unpacks only ZIP so far. The game's saves are Steam Auto-Cloud (PC folders), which
   the launcher leaves alone.
 - Launcher options: only what the game's own menus cannot change (the user's decision, 2026-12-28). Resolution, brightness
   and detail are in the game's Video and Performance menus, so the launcher has the frame rate limit and no resolution or
