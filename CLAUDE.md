@@ -41,6 +41,7 @@ needs a stronger one, say so and let the user switch.
 python tools/check_toolchain.py                         # an APK without the game
 python tools/lift_postal2.py [--module NAME]             # analysis/ and generated/, from the installed Steam game
 python ext/android-port-build/tools/make_pe_tables.py   # after any lift
+python tools/protocol_plans.py                          # after any lift, about 5 minutes and 2 GB of memory
 python ext/android-port-build/tools/build_apk.py        # build/apk/postal2.apk, build/android/libpostal2.so
 ```
 
@@ -103,8 +104,12 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - Not lifted: `OpenGLDrv.dll`, `Editor.dll`, `UWeb.dll`, `encvag.dll`, `DefOpenAL32.dll`, `steam_api.dll`. The 10 functions
   that `Engine.dll` imports from `steam_api.dll` are answered as without Steam (`android/game/steam.c`).
 - The physics code calls `_setjmp3` and `longjmp`. The driver puts a landing pad into the two functions that do
-  (`setjmp_calls` in `config/modules.json`, `android/game/guest_setjmp.h`). `call_protocol.py` has not been tried on
-  those two; builds so far use `--no-call-protocol`.
+  (`setjmp_calls` in `config/modules.json`, `android/game/guest_setjmp.h`). The macro's name starts with
+  `RECOMP_EH_ENTER`, which makes the optimising passes keep those two on the safe path.
+- The plans of the optimised build come from `tools/protocol_plans.py`, not from the shared `call_protocol.py`: 13 functions
+  of the two Microsoft runtimes jump into the middle of another one's frame, which only this game's tool knows. The
+  optimised build decodes all music exactly like the originals (`tests/test_music_decoder.py`); it has not run on a device
+  yet. `--no-call-protocol` builds the plain one, to compare.
 - The processor has to be an Intel one with SSE2 and nothing newer (`android/game/cpu.c`): the 3DNow! code of
   `D3DDrv.dll` and the SSE4.2 code of `msvcr120.dll` are not lifted.
 - `android/game/desktop.c` answers what the engine's window classes ask of a desktop. Most of it does nothing on purpose.

@@ -267,7 +267,7 @@ def guest_setjmp(pe, out, expected):
         if found:
             count += found
             for call in calls:
-                text = text.replace(call, "RECOMP_GUEST_SETJMP();")
+                text = text.replace(call, "RECOMP_EH_ENTER_SETJMP();")
             include = '#include "functions.h"\n'
             if text.count(include) != 1:
                 raise ValueError(f"{path}: no place for guest_setjmp.h")
