@@ -24,12 +24,6 @@ const size_t port_game_registry_key_count = 0;
 const port_text port_game_texts[] = { {"", "", ""} };
 const size_t port_game_text_count = 0;
 
-/* The game thread, once a frame: poll the game's state here if the port needs it. */
-void port_game_frame(void) {}
-
-/* PORT_STATE_* bits; the touch pad shows in PORT_STATE_GAMEPLAY. Without a way to tell, report gameplay. */
-int port_game_state(void) { return PORT_STATE_GAMEPLAY; }
-
 /* 1 to make CreateFile of an existing file report it missing (leaf name), e.g. unskippable startup movies. */
 int port_game_hidden_file(const char *leaf) { (void)leaf; return 0; }
 

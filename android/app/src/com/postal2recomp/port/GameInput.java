@@ -22,6 +22,15 @@ final class GameInput {
     private float leftX, leftY, rightX, rightY, leftTrigger, rightTrigger, keyLeftTrigger, keyRightTrigger;
     private boolean present;
 
+    /** Told when a controller is really used (a button pressed, a stick or trigger moved well past its rest), with the
+     *  device's id: the on-screen controls hide. */
+    interface PadUse { void used(int deviceId); }
+    private PadUse padUse;
+    void setPadUse(PadUse listener) { padUse = listener; }
+    private void used(InputEvent event) {
+        if (padUse != null && Gamepads.controllerDevice(event.getDevice())) padUse.used(event.getDeviceId());
+    }
+
     private static boolean from(InputEvent event, int source) { return (event.getSource() & source) == source; }
 
     /** The XINPUT_GAMEPAD wButtons bit of a gamepad key; L2 and R2 are the triggers. */
@@ -71,6 +80,7 @@ final class GameInput {
         else return false;
         present = true;
         submit();
+        if (down) used(event);
         return true;
     }
 
@@ -88,6 +98,8 @@ final class GameInput {
         hat = (x < -.5f ? PAD_LEFT : x > .5f ? PAD_RIGHT : 0) | (y < -.5f ? PAD_UP : y > .5f ? PAD_DOWN : 0);
         present = true;
         submit();
+        float most = Math.max(Math.max(Math.abs(leftX), Math.abs(leftY)), Math.max(Math.abs(rightX), Math.abs(rightY)));
+        if (hat != 0 || most >= .5f || leftTrigger >= .5f || rightTrigger >= .5f) used(event);   /* not a stick's drift */
         return true;
     }
 

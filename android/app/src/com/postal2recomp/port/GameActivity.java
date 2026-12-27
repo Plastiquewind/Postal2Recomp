@@ -20,11 +20,14 @@ import java.io.IOException;
 import com.postal2recomp.port.launcher.Launch;
 import port.app.FpsCounter;
 import port.app.FpsOverlay;
+import port.app.PadLayout;
 import port.app.SystemInfo;
+import port.app.TouchPad;
 
 /** The game's activity: the launcher starts it with the chosen renderer and folders (Launch), it loads the native
  *  library (the lifted game and the Win32 host), hands it the surface and the userdata folder, and reports the
- *  game's state back to the launcher. A gamepad goes through GameInput. */
+ *  game's state back to the launcher. A gamepad goes through GameInput, the touch screen
+ *  through TouchPad. */
 public final class GameActivity extends Activity implements SurfaceHolder.Callback {
     /* The host's entry points (android-win32-d3d9-host, host/android_main.c); PORT_JNI in port_game.h must name
        this package and class. */
@@ -36,6 +39,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     static native void nativeKey(int vk, boolean down);
     static native boolean nativeGamepad(boolean present, int buttons, int leftTrigger, int rightTrigger,
                                         int leftX, int leftY, int rightX, int rightY);
+    static native boolean nativePointer(float x, float y, boolean relative);
+    static native void nativeButton(boolean down);
+    /** The cursor of the game's menus at a fraction of the screen (android/game/play_state.c). */
+    static native void nativeMenuPointer(float x, float y);
+    static native void nativeMouseWheel(int delta);
+    static native int nativeTouchPadState();
+    static native boolean nativeTouchPad(boolean active, int buttons, int leftTrigger, int rightTrigger,
+                                         int lx, int ly, int rx, int ry);
     static native long nativeFrameTimes(int[] intervalsUs);
     static native String nativeGpuStrings();
 
@@ -44,6 +55,7 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
     private Launch launch;
     private FrameLayout root;
     private TextView status;
+    private TouchPad touchPad;
     private FpsOverlay fpsOverlay;
     private boolean surfaceReady, started;
     private int displayWidth, displayHeight;
@@ -77,7 +89,44 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
             return;
         }
         SystemInfo.gpuStrings = GameActivity::nativeGpuStrings;
+        createTouchPad();
     }
+
+    /** The on-screen controls (port.json: touch_controls, touch_controls_alpha; in the environment since Launch.attach). */
+    private void createTouchPad() {
+        TouchPad.Options pad = new TouchPad.Options();
+        String mode = android.system.Os.getenv("PORT_OPTION_TOUCH_CONTROLS"), alpha = android.system.Os.getenv("PORT_OPTION_TOUCH_CONTROLS_ALPHA");
+        if (mode != null) pad.mode = mode;
+        try {
+            if (alpha != null) pad.alphaPercent = Integer.parseInt(alpha.trim());
+        } catch (NumberFormatException ignored) { }
+        pad.camera = TouchPad.CAMERA_SWIPE;
+        /* The game shows the weapon, its ammunition and the health in the upper right corner. */
+        pad.places = new PadLayout.Places().at("rt", 'r', 222, 'b', 128).circle("rt", 31).at("rb", 'r', 130, 't', 44);
+        pad.lookButtons = TouchPad.RT;
+        /* The game's menus go back only by B. */
+        pad.menuButtons = TouchPad.A | TouchPad.B | TouchPad.DPAD_UP | TouchPad.DPAD_DOWN | TouchPad.DPAD_LEFT | TouchPad.DPAD_RIGHT;
+        touchPad = new TouchPad(this, new TouchPad.Host() {
+            @Override public int gameState() { return nativeTouchPadState(); }
+            @Override public void pad(boolean active, int buttons, int leftTrigger, int rightTrigger, int lx, int ly, int rx, int ry) {
+                nativeTouchPad(active, buttons, leftTrigger, rightTrigger, lx, ly, rx, ry);
+            }
+            @Override public void pointer(float x, float y) { nativeMenuPointer(x, y); }
+            @Override public void mouseButton(boolean down) { nativeButton(down); }
+            @Override public void mouseWheel(int delta) { nativeMouseWheel(delta); }
+            /** The mouse itself: a turn has no top speed, as it would have on the right stick. */
+            @Override public boolean look(float dx, float dy, long timeMs) {
+                float across = Math.max(1, touchPad.getWidth()), down = Math.max(1, touchPad.getHeight());
+                return nativePointer(dx * LOOK_SPEED / across, dy * LOOK_SPEED / down, true);
+            }
+        }, pad);
+        root.addView(touchPad, 1, new FrameLayout.LayoutParams(-1, -1));
+        input.setPadUse(touchPad::padUsed);
+    }
+
+    /** Screen widths the mouse moves while a finger swipes over one: the view then turns about twice as far as the
+     *  finger moves. */
+    private static final float LOOK_SPEED = .35f;
 
     private void startIfReady() {
         if (started || !surfaceReady || displayWidth == 0) return;
@@ -85,10 +134,14 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
         if (!userdata.isDirectory() && !userdata.mkdirs()) { refuse("Cannot create " + userdata); return; }
         String renderer = launch != null && launch.renderer() != null ? launch.renderer() : "gles";
         int error = nativeConfigure(60, getIntent().getIntExtra("queryWaitUs", 0), getIntent().getIntExtra("precacheWaitUs", 50), false);
-        input.announce();   /* the game looks for a controller only while it starts */
+        /* The game looks for a controller only while it starts, and asks for its state each frame only if it found one: the
+           on-screen controls count as one, hidden ones too, so that its menus can be told from play. */
+        nativeTouchPad(true, 0, 0, 0, 0, 0, 0, 0);
+        input.announce();
         if (error == 0) error = nativeStart(userdata.getAbsolutePath(), renderer, false, displayWidth, displayHeight, 0);
         if (error != 0) { refuse("Could not start the game thread: " + error); return; }
         started = true;
+        touchPad.start();
         if (launch != null) launch.starting();
         int counter = FpsCounter.mode(android.system.Os.getenv("PORT_OPTION_FPS_COUNTER"), FpsCounter.OFF);
         if (counter != FpsCounter.OFF) {
@@ -142,20 +195,21 @@ public final class GameActivity extends Activity implements SurfaceHolder.Callba
 
     /** A controller that comes is shown to the game at once; one that goes lets go of everything it held. */
     private final InputManager.InputDeviceListener devices = new InputManager.InputDeviceListener() {
-        @Override public void onInputDeviceAdded(int id) { if (started) input.announce(); }
+        @Override public void onInputDeviceAdded(int id) { if (started) { input.announce(); touchPad.deviceAdded(id); } }
         @Override public void onInputDeviceChanged(int id) { }
-        @Override public void onInputDeviceRemoved(int id) { if (started) input.release(); }
+        @Override public void onInputDeviceRemoved(int id) { if (started) { input.release(); touchPad.deviceRemoved(); } }
     };
 
     @Override protected void onResume() {
         super.onResume();
         ((InputManager) getSystemService(INPUT_SERVICE)).registerInputDeviceListener(devices, handler);
         nativePause(false);
+        if (started) touchPad.start();
         if (fpsOverlay != null) fpsOverlay.start();
     }
     @Override protected void onPause() {
         ((InputManager) getSystemService(INPUT_SERVICE)).unregisterInputDeviceListener(devices);
-        if (started) input.release();
+        if (started) { input.release(); touchPad.stop(); }
         if (fpsOverlay != null) fpsOverlay.stop();
         nativePause(true);
         super.onPause();

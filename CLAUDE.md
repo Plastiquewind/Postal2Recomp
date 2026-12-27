@@ -114,6 +114,12 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   D-pad). Sound opened and played in the menu by the log; nobody has listened to it yet, and pausing it is not checked.
   Near the shed at the start of `suburbs-3`, looking towards the town, the frame rate fell to about 40, also in a run
   without sound.
+- On-screen controls: the shared `TouchPad` with this port's own places, swipes sent as mouse movement (`LOOK_SPEED` in
+  `GameActivity.java`), a finger on RT that also turns the view, and only the D-pad, A and B in menus (B is the only way
+  back there). `android/game/play_state.c` tells play from menus, the map and films, and puts the cursor of the menus where a
+  finger is: the game adds up scaled mouse movement itself and never asks Windows for the pointer. The map ignores buttons
+  until its errands are written, then shows "Press ... to continue". Tried on the Retroid on 2026-12-27 with injected
+  touches, one finger at a time; not yet by hand, with two thumbs or on a phone.
 - Sound: `ALAudio.dll` loads `DefOpenAL32.dll`, which `port_game_dll_aliases` turns into the host's OpenAL Soft. It opens
   the device by an old Windows name (`DirectSound`), which the host takes for the default one. Music is Ogg Vorbis,
   decoded by the lifted DLLs; `python tests/test_music_decoder.py` compares them with the originals on the PC (needs a
