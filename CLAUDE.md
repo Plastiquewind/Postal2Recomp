@@ -209,6 +209,11 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   other ports; Direct3D 8 reaches it through the same DXVK. The Retroid has an Adreno GPU, where the launcher hides it, so it
   needs a Mali phone. With this build Turnip and OpenGL ES hold 60 at the start of `suburbs-3` on the Retroid, one short run
   each.
+- **Changing the resolution after loading a save ended the game** with Turnip until 2026-12-28 (`CreateDevice failed
+  (D3DERR_NOTAVAILABLE)`, exit code 1). The engine makes a new Direct3D device at each change. DXVK's Direct3D 8 layer kept one
+  reference too many on each pixel shader, so the old device and its swap chain stayed on the window; the overlay in
+  `tools/build_dxvk.py` of android-port-native-libs corrects that. On the Retroid three changes in a row in a loaded save, and
+  playing on, work since then. OpenGL ES did not have the fault (one change in the same save).
 - **All shared repositories are pinned on their `main`** since 2026-12-28 (the user's decision). Until then Turnip was held at the version
   before `patches/mesa/0003-turnip-continue-after-gpu-hang.patch`; with `main` that patch is in this port too. The main menu ran with it
   on the Retroid for about 40 seconds.
