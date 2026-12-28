@@ -92,7 +92,7 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 
 - The game is Unreal Engine 2 and draws through `D3DDrv.dll`, which uses **Direct3D 8**. `"direct3d8": true` in
   `android/game/build.json` brings DXVK's d3d8 library along: `dxvk/bridge8.cpp` in android-port-native-libs and
-  `host/d3d8_dxvk.inc` in the host, both on their `try/direct3d8` branches. The host's own OpenGL ES
+  `host/d3d8_dxvk.inc` in the host, both on `main` since 2026-12-28. The host's own OpenGL ES
   renderer draws it too (`host/d3d8_*.inc`); `VOID_RENDERER` chooses, and anything but `dxvk` is OpenGL ES.
 - `System/*.dll` and `System/Postal2.exe` import `MSVCR120.dll` and `MSVCP120.dll`. Both are lifted, from the copies in
   `C:/Windows/SysWOW64`, pinned by hash like the game's files.
@@ -138,7 +138,7 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   stone is only in the English `Textures/P2Misc_Full.utx`; with another language installed the tool takes the copy in
   `game_pc/english/Textures`. Until the first frame `GameActivity` shows the picture the PC game shows at its start, from the
   player's folder or ZIP (`android/game/splash.c`): `System/Postal2Splash.bmp`, or Paradise Lost's own.
-- **Game language and Steam download** (approved and built 2026-12-28, on local `try/` branches): `app.steam` in `android/port.json` offers
+- **Game language and Steam download** (approved and built 2026-12-28): `app.steam` in `android/port.json` offers
   POSTAL 2, Paradise Lost and the five languages, from the player's own library, without Steam Cloud. A language lies in
   `languages/<id>/` of the game folder and changes no file of the game: `game_files.c` hands the one chosen in the launcher
   (`PORT_OPTION_GAME_LANGUAGE`) to the host, which reads it behind `userdata/Overlay` and before the game
@@ -198,6 +198,9 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   other ports; Direct3D 8 reaches it through the same DXVK. The Retroid has an Adreno GPU, where the launcher hides it, so it
   needs a Mali phone. With this build Turnip and OpenGL ES hold 60 at the start of `suburbs-3` on the Retroid, one short run
   each.
+- **All shared repositories are pinned on their `main`** since 2026-12-28 (the user's decision). Until then Turnip was held at the version
+  before `patches/mesa/0003-turnip-continue-after-gpu-hang.patch`; with `main` that patch is in this port too. The main menu ran with it
+  on the Retroid for about 40 seconds.
 - **Open: the D-pad changes values in the Video menu.** Moving up or down past a list or a slider also changes it: window
   mode, brightness, contrast and gamma each moved on. Seen on the Retroid on 2026-12-28 with injected presses; the cause and
   whether Windows does the same are not known. Those presses may have carried a stray number pad 6 ("Injected gamepad presses"
