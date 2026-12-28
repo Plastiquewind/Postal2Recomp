@@ -96,7 +96,8 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   renderer draws it too (`host/d3d8_*.inc`); `VOID_RENDERER` chooses, and anything but `dxvk` is OpenGL ES.
 - `System/*.dll` and `System/Postal2.exe` import `MSVCR120.dll` and `MSVCP120.dll`. Both are lifted, from the copies in
   `C:/Windows/SysWOW64`, pinned by hash like the game's files.
-- The modules lie at fixed addresses (`0x98000000` and up, `config/modules.json`). The executable is large-address-aware, so addresses above 2 GB are valid.
+- The modules lie at fixed addresses (`0x98000000` and up, `config/modules.json`). The executable is large-address-aware, so
+  addresses above 2 GB are valid.
 - `tools/lift_postal2.py` changes one jump in the engine's memcpy (`plain_copies` in `config/modules.json`), which
   otherwise jumps into the middle of a row of instructions.
 - The two runtimes keep their read-only data inside `.text` (`merged_rdata` in `config/modules.json`), so some of their

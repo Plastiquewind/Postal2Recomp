@@ -1,6 +1,6 @@
 /* Whether the player walks about, or looks at a menu, the map or a film: the on-screen controls ask (port_game_state).
  *
- * The engine's own objects say it. Their addresses follow from config/modules.json and belong to this version of the game;
+ * The engine's own objects say it. Their addresses follow from the places of the modules in config/modules.json;
  * where a script variable lies is looked up by its name. Read on the game's thread, once a frame. */
 #include "host.h"
 #include "input.h"

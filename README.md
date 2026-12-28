@@ -150,7 +150,7 @@ The port runs without a Steam account. If you sign in on the launcher's **Game**
   you allow mobile data, and can be paused.
 - **Paradise Lost and languages, from Steam.** Paradise Lost, Russian and Simplified Chinese (texts and speech), and
   Spanish, Turkish and Portuguese (texts) can be downloaded with the game, or added later with **Paradise Lost and
-  languages…** on the **Game** page. Russian has been tested; the others have not.
+  languages…** on the **Game** page.
 
 Your Steam account must own the game, and Paradise Lost to download that; a copy lent through Steam Families does not
 count.
