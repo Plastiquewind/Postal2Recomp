@@ -154,8 +154,8 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   Russian choice, so `game_files.c` writes both lines before the game looks. Tried on the Retroid in both directions.
   A release with `app.steam` needs the user's separate yes.
   Tried on the Retroid on 2026-12-28: Russian (381 MB download, about a minute) came complete, all 145 files as in Steam's list
-  (which gives empty files a checksum of zeros), and the start picture and the main menu are Russian. Speech and levels were
-  not tried in it. For Chinese, Steam answered for both packages, the one of Paradise Lost's licence included; it was not
+  (which gives empty files a checksum of zeros), and the start picture and the main menu are Russian. The user
+  has since said that Russian works. For Chinese, Steam answered for both packages, the one of Paradise Lost's licence included; it was not
   downloaded. Paradise Lost was deleted in the launcher there and downloaded again (1.3 GB in about 3 minutes 20 seconds, with a pause
   and a closed launcher in between): all 448 files the launcher takes match Steam's list, the 21 Windows programs are left out,
   its saves and settings stayed byte for byte, and it starts to its main menu. Not tried: loading a save or a level after that,
@@ -288,4 +288,4 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - **Injected gamepad presses:** `input gamepad keyevent --duration 150 KEYCODE_...` does not hold the key on the Retroid (Android
   13). Its `input` does not know `--duration` and sends the number as a key of its own: 150 is number pad 6, which opens
   Paradise Lost's inventory and so keeps Start from opening the pause menu. Leave `--duration` out there; plain presses
-  opened the menu 8 times out of 8. `ext/android-port-build/tools/pad.sh` still has this fault.
+  opened the menu 8 times out of 8. `ext/android-port-build/tools/pad.sh` asks the device first and does the same.
