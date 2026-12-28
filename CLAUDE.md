@@ -144,10 +144,14 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   (`PORT_OPTION_GAME_LANGUAGE`) to the host, which reads it behind `userdata/Overlay` and before the game
   (`void_files_set_base_overlay`). One that is not there means English. Paradise Lost's saves and settings stay when it is deleted.
   A release with `app.steam` needs the user's separate yes.
+  Tried on the Retroid on 2026-12-28: Russian (381 MB download, about a minute) came complete, all 145 files as in Steam's list
+  (which gives empty files a checksum of zeros), and the start picture and the main menu are Russian. Speech and levels were
+  not tried in it. For Chinese, Steam answered for both packages, the one of Paradise Lost's licence included; it was not
+  downloaded. Not tried: downloading POSTAL 2 or Paradise Lost themselves, pausing, and an account without Paradise Lost.
 - **Languages on the PC:** Steam's language packages replace files, so one installation has one language. The Russian one (depot 223479,
   compared on 2026-12-28) brings 145 files, 614 MB: `.int` texts and `Localization.txt` in `System`, the disclaimer
   `Postal2Splash.bmp`, 15 sound and 19 texture packages. `Shell.u`, the programs and the DLLs stay the same, so
-  `game_files.c` and the lifted code fit it; it has not been played here. Its Paradise Lost package holds only a `Version.ini`.
+  `game_files.c` and the lifted code fit it. Its Paradise Lost package holds only a `Version.ini`.
   Checked against Steam on 2026-12-28 (file lists and samples, read-only): Simplified Chinese 223481 (838 MB, with voices), Spanish 223483,
   Turkish 223484 and Portuguese 223485 (259 MB each, texts and textures only) bring no programs, maps or `Shell.u` either, and each
   has its own disclaimer picture. Paradise Lost has a Chinese package of its own (360965, 167 MB). The subtitles' language is
