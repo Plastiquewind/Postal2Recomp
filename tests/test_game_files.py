@@ -231,6 +231,18 @@ class GameFiles(unittest.TestCase):
                 self.assertEqual(there, f"/languages/{language}" in said)
                 shutil.rmtree(self.shown.parents[1])
 
+    def test_language_over_a_translated_game(self):
+        """A game that is Russian itself stays so, whatever was chosen for an English one before."""
+        for own, there in ((b"RU", False), (b"PT", False), (b"US", True), (b"GB", True)):
+            for archive in (False, True):
+                with self.subTest(own=own, archive=archive):
+                    self.picture, self.language, self.countries = b"BM of the game", ("es", b"BM in Spanish"), {"": own, "languages/es/": b"ES"}
+                    said = self.start(self.shell, self.settings, archive=archive)[2]
+                    there_now = there and not archive       # a language is a folder, not a part of the ZIP
+                    self.assertEqual(b"BM in Spanish" if there_now else self.picture, self.shown.read_bytes())
+                    self.assertEqual(there_now, "/languages/es" in said)
+                    shutil.rmtree(self.shown.parents[1])
+
     def test_speech_follows_the_language(self):
         """What the game would write at another country, but both lines at once; its own choice stays while the country does."""
         self.assertEqual((1, 1), (self.settings.count(b"\nbLocalizedDialog="), self.settings.count(b"\nSavedCountryCode=")))

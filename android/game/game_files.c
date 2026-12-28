@@ -25,7 +25,8 @@
  * clean end, so after an app that Android ended, English would stay without those lines. Both are written here before it looks.
  *
  * The language chosen in the launcher (PORT_OPTION_GAME_LANGUAGE) is a folder of Steam's files, languages/<language> in the
- * game's own folder. The host reads it before the game's files, and so does this file, also for the start picture. */
+ * game's own folder. The host reads it before the game's files, and so does this file, also for the start picture. A game that
+ * is in one of these languages itself (Version.ini) stays as it is: another one would replace only a part of its files. */
 #define _GNU_SOURCE                         /* memmem */
 #include "host.h"
 #include <stdio.h>
@@ -92,14 +93,42 @@ static uint8_t *whole_file(const char *path, size_t *size)
     return data;
 }
 
-/* The folder of the chosen language; 0 for English, which is the game itself, and for one that is not there. */
-static int language_folder(const char *game, char *out, size_t cap)
+/* A file of the game, `name` with its leading slash, whatever language was chosen: from the folder, or else from the ZIP. */
+static uint8_t *plain_file(const char *game, const zm_mount *zip, const char *name, size_t *size)
+{
+    char path[1100];
+    snprintf(path, sizeof path, "%s%s", game, name);
+    uint8_t *data = whole_file(path, size);
+    const zm_entry *entry = !data && zip && access(path, F_OK) ? zm_find(zip, name + 1) : NULL;
+    if (!entry || !entry->size || entry->size >= (16u << 20) || !(data = malloc((size_t)entry->size))) return data;
+    *size = (size_t)entry->size;
+    if (zm_pread(zip, entry, data, *size, 0) != (long long)*size) { free(data); data = NULL; }
+    return data;
+}
+
+static void value_of(const uint8_t *data, size_t size, const char *key, char *out, size_t cap);
+
+/* Whether the game's own files are in one of the other languages. port.json has the same countries for the launcher. */
+static int translated(const char *game, const zm_mount *zip)
+{
+    static const char *const countries[] = {"RU", "ZH", "ES", "TR", "PT"};
+    size_t size = 0;
+    char country[8];
+    uint8_t *data = plain_file(game, zip, "/System/Version.ini", &size);
+    value_of(data, size, "InstalledCountry=", country, sizeof country);
+    free(data);
+    for (size_t i = 0; i < sizeof countries / sizeof *countries; ++i) if (!strcmp(country, countries[i])) return 1;
+    return 0;
+}
+
+/* The folder of the chosen language; 0 for the game's own, and for one that is not there. */
+static int language_folder(const char *game, const zm_mount *zip, char *out, size_t cap)
 {
     const char *language = getenv("PORT_OPTION_GAME_LANGUAGE");
     struct stat about;
     if (!language || !*language || strspn(language, "abcdefghijklmnopqrstuvwxyz") != strlen(language)) return 0;
     snprintf(out, cap, "%s/languages/%s", game, language);
-    return !stat(out, &about) && S_ISDIR(about.st_mode);
+    return !stat(out, &about) && S_ISDIR(about.st_mode) && !translated(game, zip);
 }
 
 /* A file of the game, `name` with its leading slash: in the chosen language, from the folder, or else from the ZIP. */
@@ -107,17 +136,11 @@ static uint8_t *game_file(const char *game, const zm_mount *zip, const char *nam
 {
     char path[1100], language[1024];
     uint8_t *data = NULL;
-    if (language_folder(game, language, sizeof language)) {
+    if (language_folder(game, zip, language, sizeof language)) {
         snprintf(path, sizeof path, "%s%s", language, name);
         data = whole_file(path, size);
     }
-    snprintf(path, sizeof path, "%s%s", game, name);
-    if (!data) data = whole_file(path, size);
-    const zm_entry *entry = !data && zip && access(path, F_OK) ? zm_find(zip, name + 1) : NULL;
-    if (!entry || !entry->size || entry->size >= (16u << 20) || !(data = malloc((size_t)entry->size))) return data;
-    *size = (size_t)entry->size;
-    if (zm_pread(zip, entry, data, *size, 0) != (long long)*size) { free(data); data = NULL; }
-    return data;
+    return data ? data : plain_file(game, zip, name, size);
 }
 
 /* The same before the host has started, for the activity (splash.c). The caller frees it. */
@@ -314,11 +337,11 @@ int __wrap_void_files_init(const char *game, const char *data)
 {
     const int result = __real_void_files_init(game, data);  /* makes the folder of a game in its ZIP */
     char language[1024];
-    if (language_folder(game, language, sizeof language)) {
+    zm_mount *zip = zm_from_env("game");
+    if (language_folder(game, zip, language, sizeof language)) {
         void_files_set_base_overlay(language);
         void_log("[game] language: %s", language);
     }
-    zm_mount *zip = zm_from_env("game");
     change_menus(game, zip, data);
     change_questions(game, zip, data);
     change_settings(game, zip, "/System", "Postal2.ini");

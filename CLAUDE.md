@@ -144,7 +144,11 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   (`PORT_OPTION_GAME_LANGUAGE`) to the host, which reads it behind `userdata/Overlay` and before the game
   (`void_files_set_base_overlay`). One that is not there means English. Paradise Lost's saves and settings stay when it is deleted.
   The launcher only looks whether `languages/<id>/` is there; no Steam is needed for that. A PC folder that is Russian itself has
-  no such folder, so the launcher shows English for it while the game is Russian.
+  no such folder: there `InstalledCountry` in `System/Version.ini` (US, RU, ZH, ES, TR or PT, from Steam's checksums) tells the
+  launcher the language (`own` in `app.steam.extras`), and the others are greyed, because a language package would leave most of
+  the Russian texts and speech in place. `game_files.c` keeps to the same rule when another language had been chosen before; its list
+  of countries and the one in `port.json` belong together. Seen on an emulator on 2026-12-28 with stand-in files, not yet with
+  a real Russian folder, nor with a ZIP that stays packed.
   The game chooses between the English speech with its additional lines and a translated one (`bLocalizedDialog`) when the country in
   `Version.ini` is another than `SavedCountryCode`, but saves the country only at a clean end. After a killed app English kept the
   Russian choice, so `game_files.c` writes both lines before the game looks. Tried on the Retroid in both directions.

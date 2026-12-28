@@ -63,6 +63,17 @@
         },
         "size": 3581787721,
         "option": "game_language",
+        "own": {
+          "file": "System/Version.ini",
+          "key": "InstalledCountry",
+          "values": {
+            "RU": "ru",
+            "ZH": "zh",
+            "ES": "es",
+            "TR": "tr",
+            "PT": "pt"
+          }
+        },
         "packs": [
           {
             "id": "paradiselost",
