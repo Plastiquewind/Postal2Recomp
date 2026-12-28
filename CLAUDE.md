@@ -172,13 +172,14 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   with some Zstandard and ZIP. Paradise Lost (360960, 3.0 GB, download 1.3 GB, all below `Paradise Lost/`) is LZMA in 500 samples, its
   Windows programs with their `Default.ini` and `DefUser.ini` (360961) LZMA and Zstandard; Steam gives an owner of the add-on the
   keys of both. The launcher unpacks all three.
-- **Steam Cloud saves** (approved 2026-12-28; no real upload has been made yet, the first one needs the user's own yes): `app.steam.saves` names
-  `Save/*.usa` and `System/SavedGameInfo.ini` below `%GameInstall%`, the places where Steam's Auto-Cloud keeps them on the PC. Steam also lists old
-  saves of the Linux version (`%LinuxHome%`), which are left out, and nothing of Paradise Lost on Windows. A build with this on uploads by
-  itself on a signed-in device, after the game and when the launcher is opened.
-  Tried on the Retroid with uploads refused in a throwaway build: the question about different saves, all nine files equal to the PC's by
-  checksum after choosing Steam, two PC saves loaded and played, and a new save, after which exactly that file and the slot list would have been sent.
-  Fetching all saves (68 MB) took 10 to 20 seconds there; without a question before it, the launcher starts the game after 10 seconds without them.
+- **Steam Cloud saves** (approved and built 2026-12-28): `app.steam.saves` names `Save/*.usa` and `System/SavedGameInfo.ini` below
+  `%GameInstall%`, the places where Steam's Auto-Cloud keeps them on the PC. Steam also lists old saves of the Linux version (`%LinuxHome%`), which are
+  left out, and nothing of Paradise Lost on Windows. **A build with this on uploads by itself on a signed-in device**, after the game and when
+  the launcher is opened, so follow the devkit's `steam-integration` skill before any test. The file `SteamCloud.id` in the game folder marks it for the sync.
+  Tried on the Retroid that day: the question about different saves, all nine files equal to the PC's by checksum after choosing Steam, two
+  PC saves loaded and played, and the first real upload: one new save (`Save12.usa`) and the slot list, fetched back from Steam and equal byte for byte.
+  Fetching all saves (68 MB) takes 10 to 20 seconds there. The window shows how much is there, and the game waits as long as something arrives
+  (tried with a slowed download, 54 seconds); "Play without sync" starts it at once.
   A question is decided for all files at once: slots that only the other side had are then missing from the game's list, because `SavedGameInfo.ini` holds
   the names of all slots; the old list stays in `userdata/SteamCloud.conflicts`. Not tried: a save of this port loaded on the PC, offline play,
   another game folder on a device. A game played from a stored ZIP is not synced.
