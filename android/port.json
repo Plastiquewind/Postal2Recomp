@@ -476,6 +476,18 @@
       "hint": {
         "en": "Opacity of the on-screen controls; 100% is fully visible."
       }
+    },
+    {
+      "key": "crash_monitor",
+      "page": "diagnostics",
+      "type": "bool",
+      "default": "0",
+      "title": {
+        "en": "Crash monitor"
+      },
+      "hint": {
+        "en": "After a crash, shows its reason and offers the report. Keeps a second Android process (about 30 MB of memory) for the whole game; turn it on to report a crash."
+      }
     }
   ],
   "cleanup": {
