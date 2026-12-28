@@ -37,7 +37,9 @@
         "prefix": "%GameInstall%",
         "files": [
           "Save/*.usa",
-          "System/SavedGameInfo.ini"
+          "System/SavedGameInfo.ini",
+          "Paradise Lost/PLSave/*.usa",
+          "Paradise Lost/System/SavedGameInfo.ini"
         ]
       },
       "depots": {
