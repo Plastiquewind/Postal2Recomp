@@ -7,7 +7,10 @@
     "storage": "Postal2",
     "github": "",
     "languages": [
-      "en"
+      "en",
+      "ru",
+      "de",
+      "pl"
     ],
     "allFilesAccess": true,
     "autoLaunch": false,
@@ -59,7 +62,10 @@
         "part": "game",
         "base": "English",
         "button": {
-          "en": "Paradise Lost and languages…"
+          "en": "Paradise Lost and languages…",
+          "ru": "Paradise Lost и языки…",
+          "de": "Paradise Lost und Sprachen…",
+          "pl": "Paradise Lost i języki…"
         },
         "size": 3581787721,
         "option": "game_language",
@@ -263,7 +269,10 @@
           "libgsl_alloc_hook.so"
         ],
         "description": {
-          "en": "DXVK on the Mesa Turnip driver shipped with the port: Vulkan 1.3 on Adreno 6xx/7xx even where the system driver is older."
+          "en": "DXVK on the Mesa Turnip driver shipped with the port: Vulkan 1.3 on Adreno 6xx/7xx even where the system driver is older.",
+          "ru": "DXVK на драйвере Mesa Turnip из порта: Vulkan 1.3 на Adreno 6xx/7xx, даже если системный драйвер старее.",
+          "de": "DXVK auf dem mitgelieferten Mesa-Turnip-Treiber: Vulkan 1.3 auf Adreno 6xx/7xx, auch wenn der Systemtreiber älter ist.",
+          "pl": "DXVK na dołączonym sterowniku Mesa Turnip: Vulkan 1.3 na Adreno 6xx/7xx, nawet gdy sterownik systemu jest starszy."
         }
       },
       {
@@ -277,7 +286,10 @@
           "libc++_shared.so"
         ],
         "description": {
-          "en": "DXVK on the GPU's system Vulkan driver. Needs Vulkan 1.3 and DXT (BC) textures in the driver."
+          "en": "DXVK on the GPU's system Vulkan driver. Needs Vulkan 1.3 and DXT (BC) textures in the driver.",
+          "ru": "DXVK на системном драйвере Vulkan. Нужны Vulkan 1.3 и поддержка текстур DXT (BC) в драйвере.",
+          "de": "DXVK auf dem Vulkan-Systemtreiber der GPU. Benötigt Vulkan 1.3 und DXT-(BC-)Texturen im Treiber.",
+          "pl": "DXVK na systemowym sterowniku Vulkan. Wymaga Vulkana 1.3 i tekstur DXT (BC) w sterowniku."
         }
       },
       {
@@ -298,7 +310,10 @@
           "libgsl_alloc_hook.so"
         ],
         "description": {
-          "en": "DXVK on the Mesa PanVK driver shipped with the port, for Mali GPUs. May run faster than OpenGL ES, or not start at all."
+          "en": "DXVK on the Mesa PanVK driver shipped with the port, for Mali GPUs. May run faster than OpenGL ES, or not start at all.",
+          "ru": "DXVK на драйвере Mesa PanVK из порта, для видеочипов Mali. Может работать быстрее OpenGL ES, а может и не запуститься.",
+          "de": "DXVK auf dem mitgelieferten Mesa-PanVK-Treiber, für Mali-GPUs. Läuft vielleicht schneller als OpenGL ES, startet vielleicht gar nicht.",
+          "pl": "DXVK na dołączonym sterowniku Mesa PanVK, dla układów Mali. Może działać szybciej niż OpenGL ES albo wcale się nie uruchomić."
         }
       },
       {
@@ -306,7 +321,10 @@
         "kind": "gles",
         "title": "OpenGL ES",
         "description": {
-          "en": "The port's Direct3D 9 on OpenGL ES 3.2: runs on every device."
+          "en": "The port's Direct3D 9 on OpenGL ES 3.2: runs on every device.",
+          "ru": "Direct3D 9 порта поверх OpenGL ES 3.2: работает на любом устройстве.",
+          "de": "Direct3D 9 des Ports über OpenGL ES 3.2: läuft auf jedem Gerät.",
+          "pl": "Direct3D 9 portu na OpenGL ES 3.2: działa na każdym urządzeniu."
         }
       }
     ]
@@ -318,10 +336,16 @@
       "type": "choice",
       "default": "en",
       "title": {
-        "en": "Game language"
+        "en": "Game language",
+        "ru": "Язык игры",
+        "de": "Spielsprache",
+        "pl": "Język gry"
       },
       "hint": {
-        "en": "Texts, and speech in Russian and Chinese. Subtitles are set in the game."
+        "en": "Texts, and speech in Russian and Chinese. Subtitles are set in the game.",
+        "ru": "Тексты, а для русского и китайского и озвучка. Субтитры настраиваются в игре.",
+        "de": "Texte, bei Russisch und Chinesisch auch die Sprachausgabe. Untertitel werden im Spiel eingestellt.",
+        "pl": "Teksty, a po rosyjsku i chińsku także głosy. Napisy ustawia się w grze."
       },
       "choices": [
         {
@@ -356,40 +380,61 @@
       "type": "choice",
       "default": "60",
       "title": {
-        "en": "Frame rate limit"
+        "en": "Frame rate limit",
+        "ru": "Ограничение частоты кадров",
+        "de": "Bildratenbegrenzung",
+        "pl": "Limit klatek na sekundę"
       },
       "hint": {
-        "en": "A lower limit gives steadier frame pacing, less heat and longer battery life. Never above the screen's refresh rate."
+        "en": "A lower limit gives steadier frame pacing, less heat and longer battery life. Never above the screen's refresh rate.",
+        "ru": "Меньший предел даёт более ровную смену кадров, меньше нагрева и дольше работу от батареи. Не выше частоты обновления экрана.",
+        "de": "Eine niedrigere Grenze ergibt gleichmäßigere Bildabstände, weniger Wärme und längere Akkulaufzeit. Nie über der Bildwiederholrate des Bildschirms.",
+        "pl": "Niższy limit daje równiejsze tempo klatek, mniej ciepła i dłuższą pracę na baterii. Nigdy powyżej częstotliwości odświeżania ekranu."
       },
       "choices": [
         {
           "value": "30",
           "title": {
-            "en": "30 fps"
+            "en": "30 fps",
+            "ru": "30 fps",
+            "de": "30 fps",
+            "pl": "30 fps"
           }
         },
         {
           "value": "40",
           "title": {
-            "en": "40 fps"
+            "en": "40 fps",
+            "ru": "40 fps",
+            "de": "40 fps",
+            "pl": "40 fps"
           }
         },
         {
           "value": "45",
           "title": {
-            "en": "45 fps"
+            "en": "45 fps",
+            "ru": "45 fps",
+            "de": "45 fps",
+            "pl": "45 fps"
           }
         },
         {
           "value": "60",
           "title": {
-            "en": "60 fps"
+            "en": "60 fps",
+            "ru": "60 fps",
+            "de": "60 fps",
+            "pl": "60 fps"
           }
         },
         {
           "value": "display",
           "title": {
-            "en": "The screen's highest refresh rate"
+            "en": "The screen's highest refresh rate",
+            "ru": "Наибольшая частота экрана",
+            "de": "Höchste Bildwiederholrate des Bildschirms",
+            "pl": "Najwyższa częstotliwość ekranu"
           }
         }
       ]
@@ -400,31 +445,46 @@
       "type": "choice",
       "default": "0",
       "title": {
-        "en": "FPS counter"
+        "en": "FPS counter",
+        "ru": "Счётчик FPS",
+        "de": "FPS-Anzeige",
+        "pl": "Licznik FPS"
       },
       "choices": [
         {
           "value": "0",
           "title": {
-            "en": "Off"
+            "en": "Off",
+            "ru": "Выкл.",
+            "de": "Aus",
+            "pl": "Wył."
           }
         },
         {
           "value": "3",
           "title": {
-            "en": "Frame rate only"
+            "en": "Frame rate only",
+            "ru": "Только частота кадров",
+            "de": "Nur Bildrate",
+            "pl": "Tylko liczba klatek"
           }
         },
         {
           "value": "1",
           "title": {
-            "en": "Frame rate and frame times"
+            "en": "Frame rate and frame times",
+            "ru": "Частота и время кадров",
+            "de": "Bildrate und Bildzeiten",
+            "pl": "Liczba i czasy klatek"
           }
         },
         {
           "value": "2",
           "title": {
-            "en": "Frame rate, frame times and the system: CPU and its clocks, the game's load, GPU and driver, memory, thermal state, battery, screen"
+            "en": "Frame rate, frame times and the system: CPU and its clocks, the game's load, GPU and driver, memory, thermal state, battery, screen",
+            "ru": "Частота и время кадров, а также система: процессор и его частоты, нагрузка игры, видеоускоритель и драйвер, память, тепловое состояние, батарея, экран",
+            "de": "Bildrate, Bildzeiten und das System: CPU und Takte, Last des Spiels, GPU und Treiber, Speicher, thermischer Zustand, Akku, Bildschirm",
+            "pl": "Liczba i czasy klatek oraz system: procesor i jego taktowanie, obciążenie gry, GPU i sterownik, pamięć, stan termiczny, bateria, ekran"
           }
         }
       ]
@@ -435,28 +495,43 @@
       "type": "choice",
       "default": "auto",
       "title": {
-        "en": "On-screen controls"
+        "en": "On-screen controls",
+        "ru": "Экранное управление",
+        "de": "Bildschirmsteuerung",
+        "pl": "Sterowanie ekranowe"
       },
       "hint": {
-        "en": "When to show the on-screen gamepad. Auto hides it while a physical controller is in use; touching the screen brings it back. Menus show only the D-pad, A and B, and take touches too."
+        "en": "When to show the on-screen gamepad. Auto hides it while a physical controller is in use; touching the screen brings it back. Menus show only the D-pad, A and B, and take touches too.",
+        "ru": "Когда показывать экранный геймпад. «Авто» скрывает его, пока используется физический геймпад; касание экрана возвращает его. В меню видны только крестовина, A и B; меню принимают и касания.",
+        "de": "Wann das Bildschirm-Gamepad angezeigt wird. „Automatisch“ blendet es aus, solange ein echter Controller benutzt wird; eine Berührung des Bildschirms holt es zurück. Menüs zeigen nur Steuerkreuz, A und B und reagieren auch auf Berührungen.",
+        "pl": "Kiedy pokazywać ekranowy gamepad. „Automatycznie” ukrywa go, gdy używany jest fizyczny kontroler; dotknięcie ekranu przywraca go. W menu widać tylko krzyżak, A i B; menu reagują też na dotyk."
       },
       "choices": [
         {
           "value": "auto",
           "title": {
-            "en": "Auto (hide while a controller is in use)"
+            "en": "Auto (hide while a controller is in use)",
+            "ru": "Авто (скрывать при использовании геймпада)",
+            "de": "Automatisch (ausblenden, solange ein Controller benutzt wird)",
+            "pl": "Automatycznie (ukryj, gdy używany jest kontroler)"
           }
         },
         {
           "value": "visible",
           "title": {
-            "en": "Always visible"
+            "en": "Always visible",
+            "ru": "Всегда показывать",
+            "de": "Immer sichtbar",
+            "pl": "Zawsze widoczne"
           }
         },
         {
           "value": "hidden",
           "title": {
-            "en": "Always hidden"
+            "en": "Always hidden",
+            "ru": "Всегда скрывать",
+            "de": "Immer ausgeblendet",
+            "pl": "Zawsze ukryte"
           }
         }
       ]
@@ -471,10 +546,16 @@
       "step": 5,
       "unit": "%",
       "title": {
-        "en": "On-screen controls opacity"
+        "en": "On-screen controls opacity",
+        "ru": "Прозрачность экранного управления",
+        "de": "Deckkraft der Bildschirmsteuerung",
+        "pl": "Krycie sterowania ekranowego"
       },
       "hint": {
-        "en": "Opacity of the on-screen controls; 100% is fully visible."
+        "en": "Opacity of the on-screen controls; 100% is fully visible.",
+        "ru": "Непрозрачность экранного управления; 100% — полностью видно.",
+        "de": "Deckkraft der Bildschirmsteuerung; 100 % ist voll sichtbar.",
+        "pl": "Krycie sterowania ekranowego; 100% to pełna widoczność."
       }
     },
     {
@@ -483,10 +564,16 @@
       "type": "bool",
       "default": "0",
       "title": {
-        "en": "Crash monitor"
+        "en": "Crash monitor",
+        "ru": "Монитор вылетов",
+        "de": "Absturzmonitor",
+        "pl": "Monitor awarii"
       },
       "hint": {
-        "en": "After a crash, shows its reason and offers the report. Keeps a second Android process (about 30 MB of memory) for the whole game; turn it on to report a crash."
+        "en": "After a crash, shows its reason and offers the report. Keeps a second Android process (about 30 MB of memory) for the whole game; turn it on to report a crash.",
+        "ru": "После вылета показывает его причину и предлагает отчёт. Всю игру держит второй процесс Android (около 30 МБ памяти); включайте, чтобы сообщить о вылете.",
+        "de": "Zeigt nach einem Absturz den Grund und bietet den Bericht an. Hält während des ganzen Spiels einen zweiten Android-Prozess (etwa 30 MB Speicher); zum Melden eines Absturzes einschalten.",
+        "pl": "Po awarii pokazuje jej przyczynę i proponuje raport. Przez całą grę utrzymuje drugi proces Androida (około 30 MB pamięci); włącz, aby zgłosić awarię."
       }
     }
   ],
@@ -496,7 +583,10 @@
         "id": "multiplayer",
         "part": "game",
         "title": {
-          "en": "Multiplayer (ShareThePain)"
+          "en": "Multiplayer (ShareThePain)",
+          "ru": "Сетевая игра (ShareThePain)",
+          "de": "Mehrspieler (ShareThePain)",
+          "pl": "Tryb wieloosobowy (ShareThePain)"
         },
         "globs": [
           "ShareThePain/"
@@ -505,6 +595,11 @@
     ]
   },
   "hints": {
-    "gameFiles": "Game data: the folder of the installed Steam game (POSTAL2Complete), with its System, Maps and Textures folders, or a ZIP archive of it."
+    "gameFiles": {
+      "en": "Game data: the folder of the installed Steam game (POSTAL2Complete), with its System, Maps and Textures folders, or a ZIP archive of it.",
+      "ru": "Данные игры — папка установленной Steam-версии игры (POSTAL2Complete) с папками System, Maps и Textures или ZIP-архив с ней.",
+      "de": "Spieldaten: der Ordner des installierten Steam-Spiels (POSTAL2Complete) mit seinen Ordnern System, Maps und Textures oder ein ZIP-Archiv davon.",
+      "pl": "Dane gry: folder zainstalowanej wersji gry ze Steama (POSTAL2Complete) z folderami System, Maps i Textures albo jego archiwum ZIP."
+    }
   }
 }
