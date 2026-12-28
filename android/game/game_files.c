@@ -15,6 +15,9 @@
  * - "Quit to Desktop" in the pause menu reads "Exit", as in the main menu. A text keeps its length in the file, so zeros fill
  *   it up. The questions behind it and behind "Quit Game" lose the capital in "to Exit?" and "to Quit?".
  *
+ *   No language of the game translates that entry (DesktopQuitText), so in the others it takes the main menu's word for "Exit":
+ *   the line is added to a copy of the language's System/shell.int.
+ *
  * Paradise Lost has menus of its own (PLShell.u) that are built on these and read this same file. Its Paradise Lost/System/Shell.int
  * replaces some of the texts, the two questions among them, so they lose their capital there as well.
  *
@@ -33,10 +36,12 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
+#include <uchar.h>
 #include <unistd.h>
 
 #define SCRIPT "/System/Shell.u"
 #define QUESTIONS "/Paradise Lost/System/Shell.int"
+#define TEXTS "/System/shell.int"
 #define PARADISE_LOST "/Paradise Lost/System/PLGame.u"         /* the file the game itself looks for */
 
 typedef struct {
@@ -293,6 +298,69 @@ static int set_lines(uint8_t **data, size_t *size, const char *key, const char *
     return made;
 }
 
+/* The value of `key` in one section of a text file, without spaces at its end: its length, 0 without one. `start` is the
+ * first line of the section. */
+static size_t text_of(const uint8_t *data, size_t size, const char *section, const char *key, size_t *start, size_t *value)
+{
+    size_t end = 0, next = 0;
+    if (!find_line(data, size, section, 0, &end)) return 0;
+    while (end + 2 <= size && data[end] != '\n') end += 2;
+    *start = end = end + 2 <= size ? end + 2 : size;
+    const size_t after = find_line(data, size, "[", end, &next);
+    const size_t at = find_line(data, size, key, end, &next);
+    if (!at || (after && at > after)) return 0;
+    while (next > at && (data[next - 2] == ' ' || data[next - 2] == '\t') && !data[next - 1]) next -= 2;
+    *value = at;
+    return next - at;
+}
+
+static void swap_bytes(uint8_t *data, size_t size)
+{
+    for (size_t i = 0; i + 2 <= size; i += 2) { const uint8_t first = data[i]; data[i] = data[i + 1]; data[i + 1] = first; }
+}
+
+/* The pause menu's "Exit" in a language of the game. Those files are UTF-16, in either byte order; the English ones are not. */
+static void change_exit(const char *game, const zm_mount *zip, const char *userdata, const char *name)
+{
+    static const char16_t key[] = u"DesktopQuitText=", line_end[] = u"\r\n";
+    static const char16_t exit_game[] = u"Oyundan \u00C7\u0131k";  /* Turkish has one word for both entries */
+    const size_t key_size = sizeof key - 2, line_end_size = sizeof line_end - 2;
+    size_t size = 0, section = 0, main_menu = 0, at = 0, quit = 0;
+    int made = 0;
+    uint8_t *data = game_file(game, zip, name, &size);
+    const int big = data && size >= 2 && data[0] == 0xFE && data[1] == 0xFF;
+    if (big) swap_bytes(data, size);
+    if (data && width(data, size) == 2 && !text_of(data, size, "[MenuGame]", "DesktopQuitText=", &section, &at) && section) {
+        size_t length = text_of(data, size, "[MenuMain]", "ExitGameText=", &main_menu, &at);
+        const size_t quit_length = text_of(data, size, "[MenuGame]", "QuitText=", &section, &quit);
+        const uint8_t *text = data + at;
+        if (length && length == quit_length && !memcmp(text, data + quit, length)) {
+            text = (const uint8_t *)exit_game;
+            length = sizeof exit_game - 2;
+        }
+        const size_t more = key_size + length + line_end_size;
+        uint8_t *longer = length ? malloc(size + more) : NULL;
+        if (longer) {
+            uint8_t *to = longer;
+            memcpy(to, data, section); to += section;
+            memcpy(to, key, key_size); to += key_size;
+            memcpy(to, text, length); to += length;
+            memcpy(to, line_end, line_end_size); to += line_end_size;
+            memcpy(to, data + section, size - section);
+            if (big) swap_bytes(longer, size + more);
+            put_over(userdata, name, longer, size + more);
+            free(longer);
+            made = 1;
+        }
+    }
+    if (!made && !strcmp(name, TEXTS)) {                    /* change_questions looks after the other one */
+        char path[1100];
+        snprintf(path, sizeof path, "%s/Overlay%s", userdata, name);
+        unlink(path);
+    }
+    free(data);
+}
+
 static void change_settings(const char *game, const zm_mount *zip, const char *folder, const char *name)
 {
     size_t size = 0, version_size = 0;
@@ -344,6 +412,8 @@ int __wrap_void_files_init(const char *game, const char *data)
     }
     change_menus(game, zip, data);
     change_questions(game, zip, data);
+    change_exit(game, zip, data, TEXTS);
+    change_exit(game, zip, data, QUESTIONS);
     change_settings(game, zip, "/System", "Postal2.ini");
     change_settings(game, zip, "/Paradise Lost/System", "ParadiseLost.ini");
     zm_close(zip);

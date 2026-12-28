@@ -100,6 +100,7 @@ def script_size(code):
 class GameFiles(unittest.TestCase):
     picture = None                                          # the game's start picture, where a test wants one
     language = ("en", None)      # the choice, and the start picture in its folder
+    menu_texts = {}                                         # folder with its slash: its shell.int
     countries = {}                                          # folder with its slash: the country in its Version.ini
 
     @classmethod
@@ -129,6 +130,9 @@ class GameFiles(unittest.TestCase):
         language, start_picture = self.language
         for folder, country in self.countries.items():
             files[f"{folder}System/Version.ini"] = b"[Shell.ShellRootWindow]\r\nInstalledTitle=Postal2\r\nInstalledCountry=" + country + b"\r\nInstalledType=Steam\r\n"
+        for folder, texts in self.menu_texts.items():
+            files[f"{folder}System/shell.int"] = texts
+        self.exit_texts = data / "Overlay/System/shell.int"
         if start_picture is not None:
             files[f"languages/{language}/System/Postal2Splash.bmp"] = start_picture
         if paradise_lost is not None:
@@ -258,6 +262,41 @@ class GameFiles(unittest.TestCase):
                 with self.subTest(language=language, before=before, form=form.__name__):
                     self.language = (language, None)
                     self.assertEqual(form(settings(*after)), self.start(self.shell, form(settings(*before)))[1])
+
+    def test_exit_in_the_languages_word(self):
+        """The pause menu's entry, which no language translates, gets the main menu's word; the rest of the file stays."""
+        def texts(quit_text, exit_text, more=""):
+            return (f"\r\n[MenuGameSettings]\r\nQuitText=no\r\n[MenuGame]\r\nSaveText=\u0416\r\nQuitText={quit_text}\r\n{more}"
+                    f"\r\n[MenuQuitExitConfirmation]\r\nExitGameText=no\r\n[MenuMain]\r\nExitGameText={exit_text}\r\n[MenuGameMulti]\r\n")
+        russian, turkish = ("\u0412\u044b\u0439\u0442\u0438", "\u0412\u044b\u0445\u043e\u0434"), ("\u00c7\u0131k", "\u00c7\u0131k")
+        for before, wanted in ((texts(*russian), russian[1]), (texts("Salir del juego", "Salir "), "Salir"), (texts(*turkish), "Oyundan \u00c7\u0131k"),
+                               (texts(*russian, "DesktopQuitText=own\r\n"), None), ("\r\n[MenuMain]\r\nExitGameText=a\r\n", None)):
+            for form, mark in (("utf-16-be", b"\xfe\xff"), ("utf-16-le", b"\xff\xfe")):
+                with self.subTest(wanted=wanted, form=form):
+                    self.language, self.menu_texts = ("ru", None), {"": b"[MenuGame]\r\nQuitText=Quit Game\r\n", "languages/ru/": mark + before.encode(form)}
+                    self.start(self.shell, self.settings)
+                    self.assertEqual(wanted is not None, self.exit_texts.exists())
+                    if wanted:
+                        after = before.replace("[MenuGame]\r\n", f"[MenuGame]\r\nDesktopQuitText={wanted}\r\n")
+                        self.assertEqual(mark + after.encode(form), self.exit_texts.read_bytes())
+        self.menu_texts = {"": b"\xfe\xff" + texts(*russian).encode("utf-16-be")}       # a PC folder that is Russian itself
+        self.language, self.countries = ("en", None), {"": b"RU"}
+        self.start(self.shell, self.settings)
+        self.assertTrue(self.exit_texts.exists())
+        self.menu_texts, self.countries = {"": b"[MenuGame]\r\nQuitText=Quit Game\r\n[MenuMain]\r\nExitGameText=Exit\r\n"}, {}
+        self.start(self.shell, self.settings)                       # and English again
+        self.assertFalse(self.exit_texts.exists())
+
+    def test_exit_in_the_installed_game(self):
+        texts = (GAME / "System/shell.int").read_bytes()
+        if texts[:2] != b"\xfe\xff":
+            self.skipTest("the installed game is English")
+        self.menu_texts = {"": texts}
+        self.start(self.shell, self.settings)
+        before, after = (t.decode("utf-16").splitlines() for t in (texts, self.exit_texts.read_bytes()))
+        word = next(line for line in before if line.startswith("ExitGameText=")).split("=", 1)[1].strip()
+        at = before.index("[MenuGame]") + 1
+        self.assertEqual(before[:at] + ["DesktopQuitText=" + word] + before[at:], after)
 
     def test_speech_in_an_archive(self):
         self.countries = {"": b"US"}
