@@ -1,0 +1,5 @@
+{
+  "priorities": "Turnip on Adreno 6xx/7xx, a physical controller, active cooling",
+  "secondary": "touch controls or passively cooled phones",
+  "saves": "/sdcard/Postal2/game/Save"
+}
