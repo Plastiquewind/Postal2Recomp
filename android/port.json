@@ -600,6 +600,22 @@
         "globs": [
           "ShareThePain/"
         ]
+      },
+      {
+        "id": "programs",
+        "part": "game",
+        "title": {
+          "en": "The Windows programs and DLLs of POSTAL 2 and Paradise Lost (System): built into the port",
+          "ru": "Программы и DLL для Windows из POSTAL 2 и Paradise Lost (System): встроены в порт",
+          "de": "Windows-Programme und DLLs von POSTAL 2 und Paradise Lost (System): im Port enthalten",
+          "pl": "Programy i biblioteki DLL dla Windows z POSTAL 2 i Paradise Lost (System): wbudowane w port"
+        },
+        "globs": [
+          "System/*.exe",
+          "System/*.dll",
+          "Paradise Lost/System/*.exe",
+          "Paradise Lost/System/*.dll"
+        ]
       }
     ]
   },
