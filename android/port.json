@@ -32,7 +32,14 @@
     ],
     "steam": {
       "appId": 223470,
-      "saves": false,
+      "saves": {
+        "part": "game",
+        "prefix": "%GameInstall%",
+        "files": [
+          "Save/*.usa",
+          "System/SavedGameInfo.ini"
+        ]
+      },
       "depots": {
         "game": [
           223478,

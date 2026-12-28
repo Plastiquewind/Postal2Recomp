@@ -139,7 +139,7 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   `game_pc/english/Textures`. Until the first frame `GameActivity` shows the picture the PC game shows at its start, from the
   player's folder or ZIP (`android/game/splash.c`): `System/Postal2Splash.bmp`, or Paradise Lost's own.
 - **Game language and Steam download** (approved and built 2026-12-28): `app.steam` in `android/port.json` offers
-  POSTAL 2, Paradise Lost and the five languages, from the player's own library, without Steam Cloud. A language lies in
+  POSTAL 2, Paradise Lost and the five languages, from the player's own library. A language lies in
   `languages/<id>/` of the game folder and changes no file of the game: `game_files.c` hands the one chosen in the launcher
   (`PORT_OPTION_GAME_LANGUAGE`) to the host, which reads it behind `userdata/Overlay` and before the game
   (`void_files_set_base_overlay`). One that is not there means English. Paradise Lost's saves and settings stay when it is deleted.
@@ -171,13 +171,18 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - **Steam downloads:** all 100 sampled parts of each language package are packed with LZMA; the base game's (223478, 223474) are LZMA
   with some Zstandard and ZIP. Paradise Lost (360960, 3.0 GB, download 1.3 GB, all below `Paradise Lost/`) is LZMA in 500 samples, its
   Windows programs with their `Default.ini` and `DefUser.ini` (360961) LZMA and Zstandard; Steam gives an owner of the add-on the
-  keys of both. The launcher unpacks all three. The game's saves are Steam Auto-Cloud (PC folders), which
-  the launcher leaves alone (`"saves": false`).
-- **Cloud saves are missing, not impossible** (looked at on 2026-12-28, nothing built). The shared launcher knows only Steam Remote
-  Storage and skips Auto-Cloud entries (`list` in `SteamFiles.java`). Steam's own list on the PC names `Save/Save14.usa` to
-  `Save21.usa` and `System/SavedGameInfo.ini`, below the game's installation folder, the same places as here. Missing in the shared
-  code: a map from Steam's folder names to the port's, for more than one folder. Not known: whether saves of the PC and of this port
-  load in each other, and how Paradise Lost's are listed on Windows (`PLSave/` was empty there).
+  keys of both. The launcher unpacks all three.
+- **Steam Cloud saves** (approved and built 2026-12-28): `app.steam.saves` names `Save/*.usa` and `System/SavedGameInfo.ini` below
+  `%GameInstall%`, the places where Steam's Auto-Cloud keeps them on the PC. Steam also lists old saves of the Linux version (`%LinuxHome%`), which are
+  left out, and nothing of Paradise Lost on Windows. **A build with this on uploads by itself on a signed-in device**, after the game and when
+  the launcher is opened, so follow the devkit's `steam-integration` skill before any test. The file `SteamCloud.id` in the game folder marks it for the sync.
+  Tried on the Retroid that day: the question about different saves, all nine files equal to the PC's by checksum after choosing Steam, two
+  PC saves loaded and played, and the first real upload: one new save (`Save12.usa`) and the slot list, fetched back from Steam and equal byte for byte.
+  Fetching all saves (68 MB) takes 10 to 20 seconds there. The window shows how much is there, and the game waits as long as something arrives
+  (tried with a slowed download, 54 seconds); "Play without sync" starts it at once.
+  A question is decided for all files at once: slots that only the other side had are then missing from the game's list, because `SavedGameInfo.ini` holds
+  the names of all slots; the old list stays in `userdata/SteamCloud.conflicts`. The user loaded the uploaded save on the PC. Not tried: offline play,
+  another game folder on a device. A game played from a stored ZIP is not synced.
 - **Languages of the launcher:** English, Russian, German and Polish, chosen on the About page ("System" follows the device), whatever
   the game speaks. New texts in `android/port.json`, `GameActivity` and `GameWatchActivity` need all four.
 - The pause menu's last entry (`DesktopQuitText`) has no translation in any of Steam's language packages. `game_files.c` adds the
