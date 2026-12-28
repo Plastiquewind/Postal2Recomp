@@ -7,6 +7,7 @@ usage: python tests/test_game_files.py
 """
 import os
 from pathlib import Path
+import re
 import shutil
 import struct
 import subprocess
@@ -99,6 +100,7 @@ def script_size(code):
 class GameFiles(unittest.TestCase):
     picture = None                                          # the game's start picture, where a test wants one
     language = ("en", None)      # the choice, and the start picture in its folder
+    countries = {}                                          # folder with its slash: the country in its Version.ini
 
     @classmethod
     def setUpClass(cls):
@@ -125,6 +127,8 @@ class GameFiles(unittest.TestCase):
         if self.picture is not None:
             files["System/Postal2Splash.bmp"] = self.picture
         language, start_picture = self.language
+        for folder, country in self.countries.items():
+            files[f"{folder}System/Version.ini"] = b"[Shell.ShellRootWindow]\r\nInstalledTitle=Postal2\r\nInstalledCountry=" + country + b"\r\nInstalledType=Steam\r\n"
         if start_picture is not None:
             files[f"languages/{language}/System/Postal2Splash.bmp"] = start_picture
         if paradise_lost is not None:
@@ -226,6 +230,28 @@ class GameFiles(unittest.TestCase):
                 self.assertEqual(b"BM in Russian" if there else self.picture, self.shown.read_bytes())
                 self.assertEqual(there, f"/languages/{language}" in said)
                 shutil.rmtree(self.shown.parents[1])
+
+    def test_speech_follows_the_language(self):
+        """What the game would write at another country, but both lines at once; its own choice stays while the country does."""
+        self.assertEqual((1, 1), (self.settings.count(b"\nbLocalizedDialog="), self.settings.count(b"\nSavedCountryCode=")))
+        def settings(country, dialog):
+            text = re.sub(rb"(\nbLocalizedDialog=)\w+", rb"\g<1>" + dialog, self.settings)
+            return re.sub(rb"(\nSavedCountryCode=)\w*", rb"\g<1>" + country, text)
+        wide = lambda b: b"\xff\xfe" + b.decode("latin1").encode("utf-16-le")
+        self.countries = {"": b"US", "languages/ru/": b"RU", "languages/es/": b"ES"}
+        for language, before, after in (("ru", (b"US", b"False"), (b"RU", b"True")), ("en", (b"RU", b"True"), (b"US", b"False")),
+                                        ("es", (b"RU", b"True"), (b"ES", b"False")), ("ru", (b"RU", b"False"), (b"RU", b"False")),
+                                        ("en", (b"", b"True"), (b"", b"True")), ("zh", (b"US", b"True"), (b"US", b"True"))):
+            for form in (bytes, wide):
+                with self.subTest(language=language, before=before, form=form.__name__):
+                    self.language = (language, None)
+                    self.assertEqual(form(settings(*after)), self.start(self.shell, form(settings(*before)))[1])
+
+    def test_speech_in_an_archive(self):
+        self.countries = {"": b"US"}
+        russian = re.sub(rb"(\nbLocalizedDialog=)\w+", rb"\1True", re.sub(rb"(\nSavedCountryCode=)\w*", rb"\1RU", self.settings))
+        english = re.sub(rb"(\nbLocalizedDialog=)\w+", rb"\1False", re.sub(rb"(\nSavedCountryCode=)\w*", rb"\1US", self.settings))
+        self.assertEqual(english, self.start(self.shell, russian.replace(DIRECT3D, OPENGL), archive=True)[1])
 
     def test_archive(self):
         menus, settings, _ = self.start(self.shell, self.settings.replace(DIRECT3D, OPENGL), archive=True)

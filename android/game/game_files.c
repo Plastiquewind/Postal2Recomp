@@ -20,6 +20,9 @@
  *
  * System/Postal2.ini and Paradise Lost/System/ParadiseLost.ini: a player who turned the OpenGL renderer on, here or on a
  * PC, gets the Direct3D one back.
+ * The game notices another language by itself, from the country in Version.ini, and then chooses between the English speech
+ * with its additional lines and a translated one (bLocalizedDialog). But it saves only that choice at once and the country at a
+ * clean end, so after an app that Android ended, English would stay without those lines. Both are written here before it looks.
  *
  * The language chosen in the launcher (PORT_OPTION_GAME_LANGUAGE) is a folder of Steam's files, languages/<language> in the
  * game's own folder. The host reads it before the game's files, and so does this file, also for the start picture. */
@@ -204,41 +207,89 @@ static void change_menus(const char *game, const zm_mount *zip, const char *user
     free(data);
 }
 
-/* 1 when the text at `at` is `word`, in any case; `wide` is 2 for UTF-16, which the engine writes when it has to. */
-static int reads(const uint8_t *data, size_t size, size_t at, const char *word, size_t wide)
+/* The settings are UTF-16 when the engine had to write them so: a character then takes two bytes (`wide`). */
+static size_t width(const uint8_t *data, size_t size) { return size >= 2 && data[0] == 0xFF && data[1] == 0xFE ? 2 : 1; }
+
+static int same(uint8_t a, uint8_t b)
 {
-    for (; *word; ++word, at += wide) {
-        if (at + wide > size || (wide == 2 && data[at + 1])) return 0;
-        uint8_t c = data[at];
-        if (c >= 'A' && c <= 'Z') c |= 0x20;
-        if (c != (*word >= 'A' && *word <= 'Z' ? *word | 0x20 : *word)) return 0;
-    }
-    return at >= size || data[at] == '\r' || data[at] == '\n' || data[at] == ' ' || data[at] == '\t';
+    if (a >= 'A' && a <= 'Z') a |= 0x20;
+    if (b >= 'A' && b <= 'Z') b |= 0x20;
+    return a == b;
 }
 
-static void direct3d_again(const char *game, const zm_mount *zip, const char *folder, const char *name)
+/* The next line that starts with `key`, in any case: where its value starts, and in `end` where it ends; 0 without one. */
+static size_t find_line(const uint8_t *data, size_t size, const char *key, size_t from, size_t *end)
 {
-    static const char wrong[] = "RenderDevice=OpenGLDrv.OpenGLRenderDevice", right[] = "RenderDevice=D3DDrv.D3DRenderDevice";
-    size_t size = 0, found = 0;
-    char settings[64];
-    snprintf(settings, sizeof settings, "%s/%s", folder, name);
-    uint8_t *data = game_file(game, zip, settings, &size);
-    if (!data) return;                                      /* the game makes it from Default.ini */
-    const size_t wide = size >= 2 && data[0] == 0xFF && data[1] == 0xFE ? 2 : 1;
-    for (size_t at = wide == 2 ? 2 : 0, start = 1; at + wide <= size; at += wide) {
-        if (start && reads(data, size, at, wrong, wide)) {
-            const size_t end = at + (sizeof wrong - 1) * wide, length = (sizeof right - 1) * wide;
-            for (size_t i = 0; i < sizeof right - 1; ++i) {
-                data[at + i * wide] = (uint8_t)right[i];
-                if (wide == 2) data[at + i * wide + 1] = 0;
-            }
-            memmove(data + at + length, data + end, size - end);
-            size -= end - at - length;
-            ++found;
+    const size_t wide = width(data, size), length = strlen(key);
+    int start = 1;
+    for (size_t at = from ? from : wide == 2 ? 2 : 0; at + wide <= size; at += wide) {
+        size_t i = 0;
+        while (start && i < length && at + (i + 1) * wide <= size && same(data[at + i * wide], (uint8_t)key[i])
+               && (wide == 1 || !data[at + i * wide + 1])) ++i;
+        if (i == length) {
+            for (at = *end = at + length * wide; *end + wide <= size && data[*end] != '\r' && data[*end] != '\n'; *end += wide) { }
+            return at;
         }
         start = data[at] == '\n' && (wide == 1 || !data[at + 1]);
     }
-    if (found) {
+    return 0;
+}
+
+/* A value as plain text, without spaces at its end; empty when there is none or it does not fit. */
+static void value_of(const uint8_t *data, size_t size, const char *key, char *out, size_t cap)
+{
+    size_t end = 0, length = 0;
+    size_t at = data ? find_line(data, size, key, 0, &end) : 0;
+    const size_t wide = data ? width(data, size) : 1;
+    if (at && (end - at) / wide < cap)
+        for (; at < end; at += wide) out[length++] = (char)data[at];
+    while (length && (out[length - 1] == ' ' || out[length - 1] == '\t')) --length;
+    out[length] = 0;
+}
+
+/* Gives every line `key` the value; with `only`, just those that have that one. The number of changed lines. */
+static int set_lines(uint8_t **data, size_t *size, const char *key, const char *only, const char *value)
+{
+    const size_t wide = width(*data, *size), length = strlen(value) * wide;
+    int made = 0;
+    for (size_t from = 0, at, end = 0; (at = find_line(*data, *size, key, from, &end)) != 0; from = end) {
+        size_t old = end;
+        while (old > at && ((*data)[old - wide] == ' ' || (*data)[old - wide] == '\t')) old -= wide;
+        size_t i = 0;
+        while (only && only[i] && at + i * wide < old && same((*data)[at + i * wide], (uint8_t)only[i])) ++i;
+        if (only && (only[i] || at + i * wide != old)) continue;
+        uint8_t *more = realloc(*data, *size + length);
+        if (!more) break;
+        *data = more;
+        memmove(more + at + length, more + end, *size - end);
+        for (i = 0; i < length; ++i) more[at + i] = wide == 2 && (i & 1) ? 0 : (uint8_t)value[i / wide];
+        *size = *size - (end - at) + length;
+        end = at + length;
+        ++made;
+    }
+    return made;
+}
+
+static void change_settings(const char *game, const zm_mount *zip, const char *folder, const char *name)
+{
+    size_t size = 0, version_size = 0;
+    char file[64], country[8], saved[8];
+    snprintf(file, sizeof file, "%s/%s", folder, name);
+    uint8_t *data = game_file(game, zip, file, &size);
+    if (!data) return;                                      /* the game makes it from Default.ini */
+    const int renderer = set_lines(&data, &size, "RenderDevice=", "OpenGLDrv.OpenGLRenderDevice", "D3DDrv.D3DRenderDevice");
+    snprintf(file, sizeof file, "%s/Version.ini", folder);
+    uint8_t *version = game_file(game, zip, file, &version_size);
+    value_of(version, version_size, "InstalledCountry=", country, sizeof country);
+    value_of(data, size, "SavedCountryCode=", saved, sizeof saved);
+    free(version);
+    int language = 0;
+    if (*country && *saved && strcmp(country, saved)) {     /* the game's own rule, P2GameInfoSingle.CountryCodeCheck */
+        const int speaks = !strcmp(country, "RU") || !strcmp(country, "ZH") || !strcmp(country, "PL");
+        set_lines(&data, &size, "bLocalizedDialog=", NULL, speaks ? "True" : "False");
+        language = set_lines(&data, &size, "SavedCountryCode=", NULL, country);
+    }
+    if (renderer || language) {
         char path[1100];
         for (const char *end = folder; (end = strchr(end + 1, '/')) != NULL; ) {
             snprintf(path, sizeof path, "%s%.*s", game, (int)(end - folder), folder);
@@ -246,9 +297,11 @@ static void direct3d_again(const char *game, const zm_mount *zip, const char *fo
         }
         snprintf(path, sizeof path, "%s%s", game, folder);
         mkdir(path, 0775);
-        snprintf(path, sizeof path, "%s%s", game, settings);
-        void_log(write_file(path, data, size) ? "[game] %s named the OpenGL renderer: Direct3D again"
-                                              : "[game] %s names the OpenGL renderer and cannot be written", name);
+        snprintf(path, sizeof path, "%s%s/%s", game, folder, name);
+        const int written = write_file(path, data, size);
+        if (renderer) void_log(written ? "[game] %s named the OpenGL renderer: Direct3D again"
+                                       : "[game] %s names the OpenGL renderer and cannot be written", name);
+        if (language) void_log(written ? "[game] %s: speech for the country %s" : "[game] %s cannot be written for the country %s", name, country);
     }
     free(data);
 }
@@ -268,8 +321,8 @@ int __wrap_void_files_init(const char *game, const char *data)
     zm_mount *zip = zm_from_env("game");
     change_menus(game, zip, data);
     change_questions(game, zip, data);
-    direct3d_again(game, zip, "/System", "Postal2.ini");
-    direct3d_again(game, zip, "/Paradise Lost/System", "ParadiseLost.ini");
+    change_settings(game, zip, "/System", "Postal2.ini");
+    change_settings(game, zip, "/Paradise Lost/System", "ParadiseLost.ini");
     zm_close(zip);
     if (result) program_init(data);                         /* program.c: which of the two games starts */
     return result;
