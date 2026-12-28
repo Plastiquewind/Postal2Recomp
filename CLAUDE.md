@@ -185,7 +185,7 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   another game folder on a device. A game played from a stored ZIP is not synced.
   Paradise Lost (approved and built 2026-12-28): one question covers both games, and the launcher writes "Save21.usa (Paradise Lost)". Tried on the Retroid:
   the switch from the main menu, a load and a save there, and the upload of its two saves, fetched back and equal. With its folder moved aside
-  (uploads refused), nothing was deleted in the cloud and missing saves came back. Not tried: its saves loaded on the PC, a question with both games in it.
+  (uploads refused), nothing was deleted in the cloud and missing saves came back. The user loaded one on the PC. Not tried: a question with both games in it.
   Since 2026-12-28 Steam's log on the PC also shows rules for `%LOCALAPPDATA%/POSTAL2/Saved/SaveGames` and `POSTAL2/ParadiseLost/Saved/SaveGames`, empty so far: when an
   update of the game moves its saves there, `app.steam.saves` no longer fits.
   In tests by adb: a launcher that has something to sync starts by itself, and "Sync now" is then "Stop" in the same place.
