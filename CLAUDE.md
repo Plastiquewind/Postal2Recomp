@@ -173,8 +173,8 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   Windows programs with their `Default.ini` and `DefUser.ini` (360961) LZMA and Zstandard; Steam gives an owner of the add-on the
   keys of both. The launcher unpacks all three.
 - **Steam Cloud saves** (approved and built 2026-12-28): `app.steam.saves` names `Save/*.usa` and `System/SavedGameInfo.ini` below
-  `%GameInstall%`, the places where Steam's Auto-Cloud keeps them on the PC. Steam also lists old saves of the Linux version (`%LinuxHome%`), which are
-  left out, and nothing of Paradise Lost on Windows. **A build with this on uploads by itself on a signed-in device**, after the game and when
+  `%GameInstall%`, the places where Steam's Auto-Cloud keeps them on the PC. Paradise Lost has the same below `Paradise Lost/` (`PLSave/*.usa`, `System/SavedGameInfo.ini`).
+  Steam also lists old saves of the Linux version (`%LinuxHome%`), which are left out. **A build with this on uploads by itself on a signed-in device**, after the game and when
   the launcher is opened, so follow the devkit's `steam-integration` skill before any test. The file `SteamCloud.id` in the game folder marks it for the sync.
   Tried on the Retroid that day: the question about different saves, all nine files equal to the PC's by checksum after choosing Steam, two
   PC saves loaded and played, and the first real upload: one new save (`Save12.usa`) and the slot list, fetched back from Steam and equal byte for byte.
@@ -183,6 +183,12 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   A question is decided for all files at once: slots that only the other side had are then missing from the game's list, because `SavedGameInfo.ini` holds
   the names of all slots; the old list stays in `userdata/SteamCloud.conflicts`. The user loaded the uploaded save on the PC. Not tried: offline play,
   another game folder on a device. A game played from a stored ZIP is not synced.
+  Paradise Lost (approved and built 2026-12-28): one question covers both games, and the launcher writes "Save21.usa (Paradise Lost)". Tried on the Retroid:
+  the switch from the main menu, a load and a save there, and the upload of its two saves, fetched back and equal. With its folder moved aside
+  (uploads refused), nothing was deleted in the cloud and missing saves came back. Not tried: its saves loaded on the PC, a question with both games in it.
+  Since 2026-12-28 Steam's log on the PC also shows rules for `%LOCALAPPDATA%/POSTAL2/Saved/SaveGames` and `POSTAL2/ParadiseLost/Saved/SaveGames`, empty so far: when an
+  update of the game moves its saves there, `app.steam.saves` no longer fits.
+  In tests by adb: a launcher that has something to sync starts by itself, and "Sync now" is then "Stop" in the same place.
 - **Languages of the launcher:** English, Russian, German and Polish, chosen on the About page ("System" follows the device), whatever
   the game speaks. New texts in `android/port.json`, `GameActivity` and `GameWatchActivity` need all four.
 - The pause menu's last entry (`DesktopQuitText`) has no translation in any of Steam's language packages. `game_files.c` adds the
