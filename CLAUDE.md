@@ -238,6 +238,13 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   film and first level there, saves by itself, and that save loads again, also with OpenGL ES (60 frames a second in the menu).
   With OpenGL ES, saving by hand into a slot, loading that
   save and Exit to the launcher work there too, and POSTAL 2 starts normally afterwards.
+- **Crash reports: not good enough for a release yet** (tried on the Retroid on 2026-12-28 with a throwaway build that crashed in the main
+  menu). After a crash the player lands on the home screen without a word, and the launcher does not mention it later. "Copy
+  diagnostic report" holds the device and the renderer, but nothing about the crash; this port has no crash monitor (`GameWatchActivity`
+  in the other ports). A native crash does reach `postal2-crash.txt`, but its `Host PC` is an absolute address without the
+  library's place in memory, and the guest function was 0, so the journal alone does not lead to the code. A fatal
+  error of the host logs `libpostal2.so+0x...` in `postal2.log`, and Android's crash log has the same for a native crash; both led to
+  the planted line. A Java crash leaves the journal empty. The next start of the game empties the journal.
 - **Injected gamepad presses:** `input gamepad keyevent --duration 150 KEYCODE_...` does not hold the key on the Retroid (Android
   13). Its `input` does not know `--duration` and sends the number as a key of its own: 150 is number pad 6, which opens
   Paradise Lost's inventory and so keeps Start from opening the pause menu. Leave `--duration` out there; plain presses
