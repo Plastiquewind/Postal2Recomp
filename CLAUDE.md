@@ -156,7 +156,10 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   Tried on the Retroid on 2026-12-28: Russian (381 MB download, about a minute) came complete, all 145 files as in Steam's list
   (which gives empty files a checksum of zeros), and the start picture and the main menu are Russian. Speech and levels were
   not tried in it. For Chinese, Steam answered for both packages, the one of Paradise Lost's licence included; it was not
-  downloaded. Not tried: downloading POSTAL 2 or Paradise Lost themselves, pausing, and an account without Paradise Lost.
+  downloaded. Paradise Lost was deleted in the launcher there and downloaded again (1.3 GB in about 3 minutes 20 seconds, with a pause
+  and a closed launcher in between): all 448 files the launcher takes match Steam's list, the 21 Windows programs are left out,
+  its saves and settings stayed byte for byte, and it starts to its main menu. Not tried: loading a save or a level after that,
+  downloading POSTAL 2 itself, and an account without Paradise Lost.
 - **Languages on the PC:** Steam's language packages replace files, so one installation has one language. The Russian one (depot 223479,
   compared on 2026-12-28) brings 145 files, 614 MB: `.int` texts and `Localization.txt` in `System`, the disclaimer
   `Postal2Splash.bmp`, 15 sound and 19 texture packages. `Shell.u`, the programs and the DLLs stay the same, so
