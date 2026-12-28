@@ -159,7 +159,11 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   downloaded. Paradise Lost was deleted in the launcher there and downloaded again (1.3 GB in about 3 minutes 20 seconds, with a pause
   and a closed launcher in between): all 448 files the launcher takes match Steam's list, the 21 Windows programs are left out,
   its saves and settings stayed byte for byte, and it starts to its main menu. Not tried: loading a save or a level after that,
-  downloading POSTAL 2 itself, and an account without Paradise Lost.
+  and an account without Paradise Lost.
+  POSTAL 2 and Paradise Lost were downloaded together to an empty Galaxy S21 the same day (2.9 GB, 6.6 GB on the device, about 9
+  minutes with the interruptions). A pause, half a minute without a network (blocked for the app, Wi-Fi itself stayed on) and a
+  force stop each went on where they were. All 941 files equal those of the PC or of the Retroid by checksum. The first sign-in there
+  failed twice with "Steam cannot be reached" before it worked; the cause was not looked for.
 - **Languages on the PC:** Steam's language packages replace files, so one installation has one language. The Russian one (depot 223479,
   compared on 2026-12-28) brings 145 files, 614 MB: `.int` texts and `Localization.txt` in `System`, the disclaimer
   `Postal2Splash.bmp`, 15 sound and 19 texture packages. `Shell.u`, the programs and the DLLs stay the same, so
@@ -210,10 +214,13 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   every start (`MMAP pcm_start failed`, `context creation failed`) and the game ran silent. Write the dump to a file first.
   A restart of the device ended that: Android then refused the MMAP path when it was opened (status -38) and gave the game the
   normal output instead, with about 90 ms of latency.
-- **PanVK (Mali GPUs), experimental, not run with this game yet** (2026-12-28): the same launcher entry and driver as in the
-  other ports; Direct3D 8 reaches it through the same DXVK. The Retroid has an Adreno GPU, where the launcher hides it, so it
-  needs a Mali phone. With this build Turnip and OpenGL ES hold 60 at the start of `suburbs-3` on the Retroid, one short run
-  each.
+- **PanVK (Mali GPUs), experimental, runs this game** (2026-12-28, Galaxy S21 with a Mali-G78, Android 15): the same launcher
+  entry and driver as in the other ports; Direct3D 8 reaches it through the same DXVK. The pictures are right by eye in the main
+  menu, `suburbs-3`, `EastMall`, `forest` and `ngt-suburbs-1`, and Paradise Lost starts to its title. Menus, mall, forest and the start
+  of `suburbs-3` hold 60; turned right by two swipes there it gave 39 to 59, `ngt-suburbs-1` 49 to 60, limited by the game's one
+  thread. The same view changes that much within minutes, so compare long runs only. One run of about five minutes in
+  `ngt-suburbs-1` had no crash. The game took about 1.5 GB (PSS), with OpenGL ES 1.6 to 1.9. Not tried: playing on, films,
+  a loaded save, other Mali GPUs. The launcher never chooses PanVK by itself: a Mali phone starts with OpenGL ES.
 - **Changing the resolution after loading a save ended the game** with Turnip until 2026-12-28 (`CreateDevice failed
   (D3DERR_NOTAVAILABLE)`, exit code 1). The engine makes a new Direct3D device at each change. DXVK's Direct3D 8 layer kept one
   reference too many on each pixel shader, so the old device and its swap chain stayed on the window; the overlay in
