@@ -26,7 +26,120 @@
         "title": "GNU GPL 3.0: this port"
       },
       "native-licenses/"
-    ]
+    ],
+    "steam": {
+      "appId": 223470,
+      "saves": false,
+      "depots": {
+        "game": [
+          223478,
+          223474
+        ]
+      },
+      "licences": {
+        "360960": [
+          360960,
+          360961,
+          360965
+        ]
+      },
+      "tested": {
+        "223478": "2698239518187711451",
+        "223474": "728796598158963626",
+        "223479": "4747940830676175413",
+        "223481": "548099121658717884",
+        "223483": "6547057908306726508",
+        "223484": "8556639717861697639",
+        "223485": "4564505287090823057",
+        "360960": "2211462876085722573",
+        "360961": "7472235732642726394",
+        "360965": "8489092205366977206"
+      },
+      "extras": {
+        "part": "game",
+        "base": "English",
+        "button": {
+          "en": "Paradise Lost and languages…"
+        },
+        "size": 3581787721,
+        "option": "game_language",
+        "packs": [
+          {
+            "id": "paradiselost",
+            "title": "Paradise Lost",
+            "addon": true,
+            "depots": [
+              360960,
+              360961
+            ],
+            "path": "Paradise Lost/",
+            "size": 3024041954,
+            "required": [
+              "Paradise Lost/System/PLGame.u",
+              "Paradise Lost/System/Default.ini",
+              "Paradise Lost/Maps/"
+            ],
+            "keep": [
+              "Paradise Lost/PLSave/",
+              "Paradise Lost/System/ParadiseLost.ini",
+              "Paradise Lost/System/User.ini",
+              "Paradise Lost/System/SavedGameInfo.ini"
+            ]
+          },
+          {
+            "id": "ru",
+            "title": "Русский",
+            "depots": [
+              223479
+            ],
+            "path": "languages/ru/",
+            "moved": true,
+            "size": 643967795
+          },
+          {
+            "id": "zh",
+            "title": "简体中文",
+            "depots": [
+              223481,
+              360965
+            ],
+            "path": "languages/zh/",
+            "moved": true,
+            "size": 1004499847
+          },
+          {
+            "id": "es",
+            "title": "Español",
+            "depots": [
+              223483
+            ],
+            "path": "languages/es/",
+            "moved": true,
+            "size": 259134707
+          },
+          {
+            "id": "tr",
+            "title": "Türkçe",
+            "depots": [
+              223484
+            ],
+            "path": "languages/tr/",
+            "moved": true,
+            "size": 259232891
+          },
+          {
+            "id": "pt",
+            "title": "Português",
+            "depots": [
+              223485
+            ],
+            "path": "languages/pt/",
+            "moved": true,
+            "size": 259223063
+          }
+        ]
+      }
+    }
   },
   "theme": {
     "background": [
@@ -76,7 +189,40 @@
             "StaticMeshes/",
             "Animations/"
           ],
-          "mount": true
+          "mount": true,
+          "needed": [
+            "Animations/",
+            "Cache/",
+            "KarmaData/",
+            "Maps/",
+            "Movies/",
+            "Music/",
+            "Sounds/",
+            "StaticMeshes/",
+            "Textures/",
+            "Save/",
+            "System/*.u",
+            "System/*.int",
+            "System/*.ini",
+            "System/*.txt",
+            "System/*.bmp",
+            "Paradise Lost/Animations/",
+            "Paradise Lost/Cache/",
+            "Paradise Lost/KarmaData/",
+            "Paradise Lost/Maps/",
+            "Paradise Lost/Movies/",
+            "Paradise Lost/Music/",
+            "Paradise Lost/Sounds/",
+            "Paradise Lost/StaticMeshes/",
+            "Paradise Lost/Textures/",
+            "Paradise Lost/PLSave/",
+            "Paradise Lost/System/*.u",
+            "Paradise Lost/System/*.int",
+            "Paradise Lost/System/*.ini",
+            "Paradise Lost/System/*.txt",
+            "Paradise Lost/System/*.bmp",
+            "languages/"
+          ]
         }
       ]
     }
@@ -155,6 +301,44 @@
     ]
   },
   "options": [
+    {
+      "key": "game_language",
+      "page": "game",
+      "type": "choice",
+      "default": "en",
+      "title": {
+        "en": "Game language"
+      },
+      "hint": {
+        "en": "Texts, and speech in Russian and Chinese. Subtitles are set in the game."
+      },
+      "choices": [
+        {
+          "value": "en",
+          "title": "English"
+        },
+        {
+          "value": "ru",
+          "title": "Русский"
+        },
+        {
+          "value": "zh",
+          "title": "简体中文"
+        },
+        {
+          "value": "es",
+          "title": "Español"
+        },
+        {
+          "value": "tr",
+          "title": "Türkçe"
+        },
+        {
+          "value": "pt",
+          "title": "Português"
+        }
+      ]
+    },
     {
       "key": "fps_limit",
       "page": "display",

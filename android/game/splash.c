@@ -1,5 +1,5 @@
 /* The picture the PC game shows while it starts, for GameActivity.showSplash: the game's warning, or Paradise Lost's own
- * picture. It comes from the player's files, so it is in the language the player installed. */
+ * picture. It comes from the player's files, so it is in the language the player chose. */
 #include "host.h"
 #include <jni.h>
 #include <stdlib.h>

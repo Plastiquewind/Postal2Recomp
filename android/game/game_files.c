@@ -19,7 +19,10 @@
  * replaces some of the texts, the two questions among them, so they lose their capital there as well.
  *
  * System/Postal2.ini and Paradise Lost/System/ParadiseLost.ini: a player who turned the OpenGL renderer on, here or on a
- * PC, gets the Direct3D one back. */
+ * PC, gets the Direct3D one back.
+ *
+ * The language chosen in the launcher (PORT_OPTION_GAME_LANGUAGE) is a folder of Steam's files, languages/<language> in the
+ * game's own folder. The host reads it before the game's files, and so does this file, also for the start picture. */
 #define _GNU_SOURCE                         /* memmem */
 #include "host.h"
 #include <stdio.h>
@@ -86,12 +89,27 @@ static uint8_t *whole_file(const char *path, size_t *size)
     return data;
 }
 
-/* A file of the game, `name` with its leading slash: from the folder, or else from the ZIP. */
+/* The folder of the chosen language; 0 for English, which is the game itself, and for one that is not there. */
+static int language_folder(const char *game, char *out, size_t cap)
+{
+    const char *language = getenv("PORT_OPTION_GAME_LANGUAGE");
+    struct stat about;
+    if (!language || !*language || strspn(language, "abcdefghijklmnopqrstuvwxyz") != strlen(language)) return 0;
+    snprintf(out, cap, "%s/languages/%s", game, language);
+    return !stat(out, &about) && S_ISDIR(about.st_mode);
+}
+
+/* A file of the game, `name` with its leading slash: in the chosen language, from the folder, or else from the ZIP. */
 static uint8_t *game_file(const char *game, const zm_mount *zip, const char *name, size_t *size)
 {
-    char path[1100];
+    char path[1100], language[1024];
+    uint8_t *data = NULL;
+    if (language_folder(game, language, sizeof language)) {
+        snprintf(path, sizeof path, "%s%s", language, name);
+        data = whole_file(path, size);
+    }
     snprintf(path, sizeof path, "%s%s", game, name);
-    uint8_t *data = whole_file(path, size);
+    if (!data) data = whole_file(path, size);
     const zm_entry *entry = !data && zip && access(path, F_OK) ? zm_find(zip, name + 1) : NULL;
     if (!entry || !entry->size || entry->size >= (16u << 20) || !(data = malloc((size_t)entry->size))) return data;
     *size = (size_t)entry->size;
@@ -242,6 +260,11 @@ int __wrap_void_files_init(const char *game, const char *data);
 int __wrap_void_files_init(const char *game, const char *data)
 {
     const int result = __real_void_files_init(game, data);  /* makes the folder of a game in its ZIP */
+    char language[1024];
+    if (language_folder(game, language, sizeof language)) {
+        void_files_set_base_overlay(language);
+        void_log("[game] language: %s", language);
+    }
     zm_mount *zip = zm_from_env("game");
     change_menus(game, zip, data);
     change_questions(game, zip, data);

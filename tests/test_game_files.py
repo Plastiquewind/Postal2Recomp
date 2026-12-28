@@ -26,6 +26,7 @@ MAIN = r'''
 #include <sys/stat.h>
 void program_init(const char *d) { (void)d; }
 void void_log(const char *f, ...) { va_list a; va_start(a, f); vprintf(f, a); va_end(a); putchar('\n'); }
+void void_files_set_base_overlay(const char *d) { printf("base overlay %s\n", d); }
 int __real_void_files_init(const char *g, const char *d) { (void)d; mkdir(g, 0775); return 7; }
 int __wrap_void_files_init(const char *g, const char *d);
 unsigned char *game_picture(const char *g, const char *name, size_t *size);
@@ -97,12 +98,13 @@ def script_size(code):
 
 class GameFiles(unittest.TestCase):
     picture = None                                          # the game's start picture, where a test wants one
+    language = ("en", None)      # the choice, and the start picture in its folder
 
     @classmethod
     def setUpClass(cls):
         shutil.rmtree(OUT, ignore_errors=True)
         OUT.mkdir(parents=True)
-        (OUT / "host.h").write_text("#include <stdint.h>\nvoid void_log(const char *, ...);\n")
+        (OUT / "host.h").write_text("#include <stdint.h>\nvoid void_log(const char *, ...);\nvoid void_files_set_base_overlay(const char *);\n")
         (OUT / "main.c").write_text(MAIN)
         shutil.copy(ROOT / "android/game/game_files.c", OUT)          # beside the small host.h, not the real one
         cls.program = OUT / "game_files"
@@ -122,6 +124,9 @@ class GameFiles(unittest.TestCase):
         files = {name: content for name, content in (("System/Shell.u", shell), ("System/Postal2.ini", settings)) if content is not None}
         if self.picture is not None:
             files["System/Postal2Splash.bmp"] = self.picture
+        language, start_picture = self.language
+        if start_picture is not None:
+            files[f"languages/{language}/System/Postal2Splash.bmp"] = start_picture
         if paradise_lost is not None:
             files["Paradise Lost/System/PLGame.u"] = b"installed"
             files["Paradise Lost/System/ParadiseLost.ini"] = paradise_lost
@@ -141,7 +146,7 @@ class GameFiles(unittest.TestCase):
             for name, content in files.items():
                 (game / name).parent.mkdir(parents=True, exist_ok=True)
                 (game / name).write_bytes(content)
-        said = subprocess.run(["wsl", "-d", "Ubuntu", "--", wsl(self.program), *arguments], capture_output=True, text=True, check=True).stdout
+        said = subprocess.run(["wsl", "-d", "Ubuntu", "--", "env", f"PORT_OPTION_GAME_LANGUAGE={language}", wsl(self.program), *arguments], capture_output=True, text=True, check=True).stdout
         self.assertEqual([], [str(p) for p in base.rglob("*.part")])
         read = lambda path: path.read_bytes() if path.exists() else None
         if not archive and shell is not None:
@@ -210,6 +215,16 @@ class GameFiles(unittest.TestCase):
                 self.assertEqual(0x06, self.start(self.shell, self.settings, archive=archive)[0][CHECKBOX])
                 self.assertEqual(self.picture, self.shown.read_bytes())
                 self.shown.unlink()
+                shutil.rmtree(self.shown.parents[1])
+
+    def test_language(self):
+        """The chosen language's start picture; a language that is not there leaves the game's own."""
+        for language, there in (("ru", True), ("ru", False), ("../x", False), ("en", False)):
+            with self.subTest(language=language, there=there):
+                self.picture, self.language = (GAME / "System/Postal2Splash.bmp").read_bytes(), (language, b"BM in Russian" if there else None)
+                said = self.start(self.shell, self.settings)[2]
+                self.assertEqual(b"BM in Russian" if there else self.picture, self.shown.read_bytes())
+                self.assertEqual(there, f"/languages/{language}" in said)
                 shutil.rmtree(self.shown.parents[1])
 
     def test_archive(self):

@@ -138,7 +138,13 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   stone is only in the English `Textures/P2Misc_Full.utx`; with another language installed the tool takes the copy in
   `game_pc/english/Textures`. Until the first frame `GameActivity` shows the picture the PC game shows at its start, from the
   player's folder or ZIP (`android/game/splash.c`): `System/Postal2Splash.bmp`, or Paradise Lost's own.
-- **Languages:** Steam's language packages replace files, so one installation has one language. The Russian one (depot 223479,
+- **Game language and Steam download** (approved and built 2026-12-28, on local `try/` branches): `app.steam` in `android/port.json` offers
+  POSTAL 2, Paradise Lost and the five languages, from the player's own library, without Steam Cloud. A language lies in
+  `languages/<id>/` of the game folder and changes no file of the game: `game_files.c` hands the one chosen in the launcher
+  (`PORT_OPTION_GAME_LANGUAGE`) to the host, which reads it behind `userdata/Overlay` and before the game
+  (`void_files_set_base_overlay`). One that is not there means English. Paradise Lost's saves and settings stay when it is deleted.
+  A release with `app.steam` needs the user's separate yes.
+- **Languages on the PC:** Steam's language packages replace files, so one installation has one language. The Russian one (depot 223479,
   compared on 2026-12-28) brings 145 files, 614 MB: `.int` texts and `Localization.txt` in `System`, the disclaimer
   `Postal2Splash.bmp`, 15 sound and 19 texture packages. `Shell.u`, the programs and the DLLs stay the same, so
   `game_files.c` and the lifted code fit it; it has not been played here. Its Paradise Lost package holds only a `Version.ini`.
@@ -149,10 +155,10 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - **Steam downloads:** all 100 sampled parts of each language package are packed with LZMA; the base game's (223478, 223474) are LZMA
   with some Zstandard and ZIP. Paradise Lost (360960, 3.0 GB, download 1.3 GB, all below `Paradise Lost/`) is LZMA in 500 samples, its
   Windows programs with their `Default.ini` and `DefUser.ini` (360961) LZMA and Zstandard; Steam gives an owner of the add-on the
-  keys of both. The shared launcher unpacks only ZIP so far. The game's saves are Steam Auto-Cloud (PC folders), which
+  keys of both. The launcher unpacks all three. The game's saves are Steam Auto-Cloud (PC folders), which
   the launcher leaves alone.
 - Launcher options: only what the game's own menus cannot change (the user's decision, 2026-12-28). Resolution, brightness
-  and detail are in the game's Video and Performance menus, so the launcher has the frame rate limit and no resolution or
+  and detail are in the game's Video and Performance menus, so the launcher has the game language, the frame rate limit and no resolution or
   graphics option. Measured on the Retroid in the main menu: 30, 45 and 60 with OpenGL ES, 30 with Turnip. Rates above 60 were
   not tried. The game's resolution list changes the picture at once with both renderers.
 - The settings menu over the running game is the shared `OverlayMenu` (approved and built 2026-12-28): the frame rate limit, the
