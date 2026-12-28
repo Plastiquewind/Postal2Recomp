@@ -181,7 +181,7 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   Fetching all saves (68 MB) takes 10 to 20 seconds there. The window shows how much is there, and the game waits as long as something arrives
   (tried with a slowed download, 54 seconds); "Play without sync" starts it at once.
   A question is decided for all files at once: slots that only the other side had are then missing from the game's list, because `SavedGameInfo.ini` holds
-  the names of all slots; the old list stays in `userdata/SteamCloud.conflicts`. Not tried: a save of this port loaded on the PC, offline play,
+  the names of all slots; the old list stays in `userdata/SteamCloud.conflicts`. The user loaded the uploaded save on the PC. Not tried: offline play,
   another game folder on a device. A game played from a stored ZIP is not synced.
 - **Languages of the launcher:** English, Russian, German and Polish, chosen on the About page ("System" follows the device), whatever
   the game speaks. New texts in `android/port.json`, `GameActivity` and `GameWatchActivity` need all four.
