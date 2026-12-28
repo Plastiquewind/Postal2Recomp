@@ -172,7 +172,18 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   with some Zstandard and ZIP. Paradise Lost (360960, 3.0 GB, download 1.3 GB, all below `Paradise Lost/`) is LZMA in 500 samples, its
   Windows programs with their `Default.ini` and `DefUser.ini` (360961) LZMA and Zstandard; Steam gives an owner of the add-on the
   keys of both. The launcher unpacks all three. The game's saves are Steam Auto-Cloud (PC folders), which
-  the launcher leaves alone.
+  the launcher leaves alone (`"saves": false`).
+- **Cloud saves are missing, not impossible** (looked at on 2026-12-28, nothing built). The shared launcher knows only Steam Remote
+  Storage and skips Auto-Cloud entries (`list` in `SteamFiles.java`). Steam's own list on the PC names `Save/Save14.usa` to
+  `Save21.usa` and `System/SavedGameInfo.ini`, below the game's installation folder, the same places as here. Missing in the shared
+  code: a map from Steam's folder names to the port's, for more than one folder. Not known: whether saves of the PC and of this port
+  load in each other, and how Paradise Lost's are listed on Windows (`PLSave/` was empty there).
+- **Languages of the launcher:** English, Russian, German and Polish, chosen on the About page ("System" follows the device), whatever
+  the game speaks. New texts in `android/port.json`, `GameActivity` and `GameWatchActivity` need all four.
+- The pause menu's last entry (`DesktopQuitText`) has no translation in any of Steam's language packages. `game_files.c` adds the
+  main menu's word for "Exit" to a copy of the language's `System/shell.int`; in Turkish, where that equals the entry above it,
+  "Oyundan Çık". Tested on the PC with the real Russian file, not yet seen in the running game. Paradise Lost's menus stay English
+  in every language but perhaps Chinese, because Steam has no texts for them.
 - Launcher options: only what the game's own menus cannot change (the user's decision, 2026-12-28). Resolution, brightness
   and detail are in the game's Video and Performance menus, so the launcher has the game language, the frame rate limit and no resolution or
   graphics option. Measured on the Retroid in the main menu: 30, 45 and 60 with OpenGL ES, 30 with Turnip. Rates above 60 were
