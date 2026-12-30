@@ -250,8 +250,9 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - **Long frames in fights (2026-12-31):** a profile of 15 seconds of a fight in `Highlands` on the Retroid with Turnip (596 frames, median
   21 ms) showed two causes. The four longest frames, 68 to 86 ms, each held 46 to 49 ms of `ULevel::CleanupDestroyed`, which goes through all
   variables of the level's objects once 128 of them were removed. `android/game/clean_up.c` does that search by hand;
-  `python tests/test_clean_up.py` compares it with the lifted original, and `POSTAL2_CLEAN_UP=original` in `userdata/env.txt` turns
-  it off. Played with it on the Retroid that day for about 155 seconds in `Highlands` with Turnip: 2 frames of 70 ms or more in play (127 and
+  `python tests/test_clean_up.py` compares it with the lifted original, and `POSTAL2_CLEAN_UP=hand` in `userdata/env.txt` turns
+  it on. It is off since 2026-12-31: a test build with it crashed that day with a null call in `AActor::execCollidingActors`, cause open.
+  Played with it on the Retroid that day for about 155 seconds in `Highlands` with Turnip: 2 frames of 70 ms or more in play (127 and
   145 ms, cause not known), where three sessions before it had 14 to 34 in 70 to 155 seconds. In the stretches that ran at 30 to 52 frames a second there was
   none in 45 seconds; the four earlier sessions had 10 to 16 a minute there. The fights were not the same. The other cause is open: `AController::execFindRandomDest` ran in 152 of the frames and took about 15 ms
   each time, nearly all of it in `APawn::actorReachable` and the collision checks below that.

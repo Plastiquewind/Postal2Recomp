@@ -175,6 +175,7 @@ static void clean(uint32_t data)
 
 int main(int argc, char **argv)
 {
+    setenv("POSTAL2_CLEAN_UP", "hand", 1);
     if (argc != 3) return 1;
     if (mmap((void *)VOID_GUEST_BASE, VOID_GUEST_SPAN, PROT_READ | PROT_WRITE, MAP_PRIVATE | MAP_ANONYMOUS | MAP_NORESERVE | MAP_FIXED,
              -1, 0) != (void *)VOID_GUEST_BASE) fail("no guest memory");

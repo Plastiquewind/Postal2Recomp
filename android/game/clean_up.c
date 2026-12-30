@@ -5,7 +5,8 @@
  *
  * This is UStruct::CleanupDestroyed with the property classes it calls, the same steps in the same order. Whatever is not
  * one of the engine's own classes, or looks wrong, goes to the original function. tests/test_clean_up.py compares both.
- * POSTAL2_CLEAN_UP=original in userdata/env.txt leaves all of it to the original. */
+ * Off unless userdata/env.txt says POSTAL2_CLEAN_UP=hand, since 2026-12-31: a test build that had it on crashed with a null call
+ * in AActor::execCollidingActors in Highlands, and until the cause is known the original does all of it. */
 #include "objects.h"
 #include <stdlib.h>
 #include <string.h>
@@ -124,8 +125,8 @@ static int left_to_the_original(void)
     static int known = -1;
     if (known < 0) {
         const char *text = getenv("POSTAL2_CLEAN_UP");
-        known = text && !strcmp(text, "original");
-        if (known) void_log("[game] references to removed objects: the original search");
+        known = !text || strcmp(text, "hand");
+        if (!known) void_log("[game] references to removed objects: searched by hand");
     }
     return known;
 }
