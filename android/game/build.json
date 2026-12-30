@@ -24,6 +24,11 @@
     "sub_98B73510": "view_tests.c: array set-up of D3DDrv.dll with an empty function, by hand",
     "sub_98B735F0": "view_tests.c: appMemcpy of D3DDrv.dll, by hand",
     "sub_98486620": "steam.c: LevelInfo.IsSteamBuild says no, so achievements are read from the settings",
+    "sub_98055620": "stat_saves.c: a script's SaveConfig; the one after each counted kill waits for a better moment",
+    "sub_983EE5F0": "stat_saves.c: UGameEngine::Tick, where a waiting one is done in menus and in the background",
+    "sub_983E66C0": "stat_saves.c: UGameEngine::LoadMap, the same before another level",
+    "sub_983ED790": "stat_saves.c: UGameEngine::SaveGame, the same before a save",
+    "sub_980888C0": "stat_saves.c: appRequestExit, the same before the end",
     "void_process_exit": "leave.c (a host function): a clean end goes to GameActivity, which opens the launcher or starts the other game",
     "void_cpuid": "cpu.c (a host function): the processor is an Intel one with SSE2 only",
     "void_files_init": "game_files.c (a host function): menus that fit the port, no OpenGL renderer in the settings, and which of the two games starts (program.c)"

@@ -173,6 +173,7 @@ python tests/test_game_files.py       # the changes to the game's menus and sett
 python tests/test_program.py          # which of the two games starts
 python tests/test_music_decoder.py    # the music decoder against the original; needs a built library and WSL
 python tests/test_view_tests.py       # the geometry written by hand against the original; needs the same
+python tests/test_stat_saves.py       # when the counts of achievements are written; needs the same
 python ext/android-port-launcher/tools/launcher.py check --spec android/port.json
 ```
 

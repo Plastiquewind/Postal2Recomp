@@ -1,18 +1,13 @@
 /* Whether the player walks about, or looks at a menu, the map or a film: the on-screen controls ask (port_game_state).
  *
- * The engine's own objects say it. Their addresses follow from the places of the modules in config/modules.json;
- * where a script variable lies is looked up by its name. Read on the game's thread, once a frame. */
-#include "host.h"
+ * The engine's own objects say it (objects.h); where a script variable lies is looked up by its name. Read on the
+ * game's thread, once a frame. */
+#include "objects.h"
 #include "input.h"
 #include <jni.h>
 #include <string.h>
 #include <strings.h>
 
-#define GOBJECTS 0x981E776Cu                /* UObject::GObjObjects: address, count */
-#define FNAMES 0x981E15F0u                  /* FName::Names */
-#define OWNER(object) MEM32((object) + 0x18)
-#define NAME(object) MEM32((object) + 0x20)
-#define CLASS(object) MEM32((object) + 0x24)
 #define PARENT(class) MEM32((class) + 0x28)
 #define VIEWPORTS 0x2Cu                     /* UClient: address, count */
 #define ACTOR 0x30u                         /* UViewport: the player's controller */
@@ -21,18 +16,6 @@
 #define BIT 0x6Cu                           /* and the bit of one that is only true or false */
 
 static int state = PORT_STATE_UNKNOWN;
-
-static void name_of(char out[64], uint32_t object)
-{
-    const uint32_t entry = MEM32(MEM32(FNAMES) + 4 * NAME(object));
-    size_t n = 0;
-    for (; entry && n < 63; ++n) {
-        const uint16_t c = MEM16(entry + 12 + 2 * (uint32_t)n);
-        if (!c) break;
-        out[n] = c < 128 ? (char)c : '?';
-    }
-    out[n] = 0;
-}
 
 /* ---- where things are */
 enum { CONTROLLER_PAWN, SCREEN, PAUSER, LEVEL_INFO, INTERPOLATING, WANTED, CURSOR_X = WANTED, CURSOR_Y, ALL };
