@@ -286,6 +286,11 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   offers it only when `Paradise Lost/` is in the game folder. `python tests/test_program.py` checks this on the PC.
 - **Multiplayer** (`ShareThePain`, a program and DLLs of its own) is out for now, by the user's decision (2026-12-28): no menu
   entry, also after the console's `ShowMP`, and the launcher's cleanup offers the folder. The game plays without it.
+- **Loading a second save** in one run opened the level that was already there, whatever save was chosen (found by the user on the
+  Retroid on 2026-12-31). The engine opens a copy of each save, `System/LoadMe_0.usa`, and a level still in memory under
+  that name is taken instead. `android/game/loads.c` keeps such a copy from being deleted, and the engine then takes
+  `LoadMe_1`; `python tests/test_loads.py` checks which copies stay. Tried there the same day with five loads in one run, from
+  play and from the main menu: each opened its own save, and the old levels left memory at a later load.
 - **Achievements** are the game's own as well as Steam's. This version always calls itself a Steam build and then reads them
   from Steam at each start, so without Steam they were forgotten. `steam.c` answers `LevelInfo.IsSteamBuild` with no: they come
   from `[...AchievementManager]` in the settings, where the game already writes them. That also removes "Purge Workshop".
