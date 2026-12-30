@@ -24,6 +24,7 @@
     "sub_98B73510": "view_tests.c: array set-up of D3DDrv.dll with an empty function, by hand",
     "sub_98B735F0": "view_tests.c: appMemcpy of D3DDrv.dll, by hand",
     "sub_98486620": "steam.c: LevelInfo.IsSteamBuild says no, so achievements are read from the settings",
+    "sub_9803FF20": "clean_up.c: UStruct::CleanupDestroyed, the search for references to removed objects, by hand",
     "sub_98055620": "stat_saves.c: a script's SaveConfig; the one after each counted kill waits for a better moment",
     "sub_983EE5F0": "stat_saves.c: UGameEngine::Tick, where a waiting one is done in menus and in the background",
     "sub_983E66C0": "stat_saves.c: UGameEngine::LoadMap, the same before another level",

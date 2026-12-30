@@ -247,6 +247,14 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   OpenGL ES. With `=original` it took 16.4, so most of the gain is the seven functions. `=check` compared 48 million boxes, 25 million
   hidden objects and 7 million balls there without a difference. The user played this build on 2026-12-30
   and found it fine. Not measured: other levels, long runs, Mali.
+- **Long frames in fights (2026-12-31):** a profile of 15 seconds of a fight in `Highlands` on the Retroid with Turnip (596 frames, median
+  21 ms) showed two causes. The four longest frames, 68 to 86 ms, each held 46 to 49 ms of `ULevel::CleanupDestroyed`, which goes through all
+  variables of the level's objects once 128 of them were removed. `android/game/clean_up.c` does that search by hand;
+  `python tests/test_clean_up.py` compares it with the lifted original, and `POSTAL2_CLEAN_UP=original` in `userdata/env.txt` turns
+  it off. Not yet run on a device. The other cause is open: `AController::execFindRandomDest` ran in 152 of the frames and took about 15 ms
+  each time, nearly all of it in `APawn::actorReachable` and the collision checks below that.
+  To profile, the APK has to be debuggable, which the release-signed one is not: build one with `android:debuggable="true"` in the manifest and
+  `--output`, give its receipt to `profile_cpu.py`, and put the normal APK back afterwards.
 - **Open: the D-pad changes values in the Video menu.** Moving up or down past a list or a slider also changes it: window
   mode, brightness, contrast and gamma each moved on. Seen on the Retroid on 2026-12-28 with injected presses; the cause and
   whether Windows does the same are not known. Those presses may have carried a stray number pad 6 ("Injected gamepad presses"
