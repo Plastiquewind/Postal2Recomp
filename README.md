@@ -175,6 +175,7 @@ python tests/test_music_decoder.py    # the music decoder against the original; 
 python tests/test_view_tests.py       # the geometry written by hand against the original; needs the same
 python tests/test_stat_saves.py       # when the counts of achievements are written; needs the same
 python tests/test_clean_up.py         # the search for references to removed objects against the original; needs the same
+python tests/test_loads.py            # which working copies of saves stay; needs WSL only
 python ext/android-port-launcher/tools/launcher.py check --spec android/port.json
 ```
 
