@@ -1,6 +1,6 @@
 /* The game keeps the counts of its achievements (kills and the like) in the settings, and its script writes all of them
- * after every single one: AchievementManager.UpdateStatInt and UpdateStatFloat end in SaveConfig, which held a frame for
- * about a tenth of a second in the middle of a fight (log of 2026-12-30). The counts themselves are in the script's object
+ * after every single one: AchievementManager.UpdateStatInt and UpdateStatFloat end in SaveConfig, which takes 17 to 19 ms on
+ * a Retroid Pocket 5, two or three times for one kill in the middle of a fight. The counts themselves are in the script's object
  * at once. Only their writing waits here, for the next menu, map or film, another level, a saved game, the background or the
  * end. Whatever else the script saves, an unlocked achievement above all, is written at once and takes the counts along.
  * What a crash or a killed app loses is the counts since the last writing.

@@ -282,11 +282,13 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
   Seen on the Retroid on 2026-12-28: unlocked ones show in the list after a start. The engine then logs "INVALID STATS" warnings,
   which are about Steam's copy only.
   The script writes all counts into the settings after every counted kill. In a session of the user's on the Retroid (2026-12-30,
-  about 13 minutes) each of 22 such writings held a frame for 72 to 240 ms. `stat_saves.c` lets these wait for the next menu, map or film,
+  about 13 minutes) 22 long frames of 72 to 240 ms had such writings in them. `stat_saves.c` lets these wait for the next menu, map or film,
   another level, a saved game, the background or the end; an unlocked achievement is still written at once. A crash or a killed
   app loses the counts since the last writing, also one killed while the settings menu is over the game.
   `POSTAL2_STAT_SAVES=original` in `userdata/env.txt` writes every time; `python tests/test_stat_saves.py` checks the rules on the PC.
-  On the branch `try/stat-saves`, not yet run on a device.
+  Played on the Retroid on 2026-12-31 for about four minutes with Turnip, mostly fights in `Highlands`: 46 changes in two writings of 17 and
+  19 ms, both in the pause menu, and the counts are in the settings. So the writing was only a part of those long frames: 10 of the 34
+  between 70 and 112 ms there still follow a counted kill. Their cause is open; the game's one thread is the limit in these fights.
 - A clean exit goes through ExitProcess, where the host ends the process at once. `android/game/leave.c` holds that until
   `GameActivity` has opened the launcher, or had it start the game again. Both were tried on the Retroid on 2026-12-28; Paradise
   Lost starts there from the main menu with Turnip and shows its own menu. A new game plays its
