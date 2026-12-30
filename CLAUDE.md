@@ -236,6 +236,12 @@ Package `com.postal2recomp.port`; userdata in `/sdcard/Android/data/com.postal2r
 - **All shared repositories are pinned on their `main`** since 2026-12-28 (the user's decision). Until then Turnip was held at the version
   before `patches/mesa/0003-turnip-continue-after-gpu-hang.patch`; with `main` that patch is in this port too. The main menu ran with it
   on the Retroid for about 40 seconds.
+- **Speed, on the branch `try/view-tests` (2026-12-30, not yet run on a device):** `android/game/view_tests.c` does seven small functions
+  of the engine and the renderer by hand (boxes, balls and hidden objects in view, matrix products, copies); in the profile of 2026-12-27
+  they and what they call were about a quarter of the game's thread. `python tests/test_view_tests.py` compares them with the lifted
+  originals on random numbers. `POSTAL2_VIEW_TESTS=original` in `userdata/env.txt` turns them off, `=check` does both and logs differences.
+  `statistics_clocks` in `config/modules.json` lists 80 readings of the processor's clock that only feed the engine's `stat` pages;
+  `tools/lift_postal2.py` lifts them as 0, so the times on those pages mean nothing.
 - **Open: the D-pad changes values in the Video menu.** Moving up or down past a list or a slider also changes it: window
   mode, brightness, contrast and gamma each moved on. Seen on the Retroid on 2026-12-28 with injected presses; the cause and
   whether Windows does the same are not known. Those presses may have carried a stray number pad 6 ("Injected gamepad presses"

@@ -16,6 +16,13 @@
   "x87_slot_modules": [],
   "wraps": {
     "sub_98D28E94": "guest_setjmp.c: longjmp of msvcr120.dll jumps to the pad of the function that called setjmp",
+    "sub_984705D0": "view_tests.c: FConvexVolume::BoxCheck, by hand",
+    "sub_98474500": "view_tests.c: FConvexVolume::SphereCheck, by hand",
+    "sub_9845BD30": "view_tests.c: FLevelSceneNode::FilterActor for hidden objects, by hand",
+    "sub_980201A0": "view_tests.c: FMatrix::operator*, by hand",
+    "sub_98023C80": "view_tests.c: FMatrix::operator*=, by hand",
+    "sub_98B73510": "view_tests.c: array set-up of D3DDrv.dll with an empty function, by hand",
+    "sub_98B735F0": "view_tests.c: appMemcpy of D3DDrv.dll, by hand",
     "sub_98486620": "steam.c: LevelInfo.IsSteamBuild says no, so achievements are read from the settings",
     "void_process_exit": "leave.c (a host function): a clean end goes to GameActivity, which opens the launcher or starts the other game",
     "void_cpuid": "cpu.c (a host function): the processor is an Intel one with SSE2 only",
