@@ -8,6 +8,9 @@
       "exe": false,
       "path": "System/Core.dll",
       "source": "game",
+      "statistics_clocks": [
+        "0x98056E22", "0x98056EDC"
+      ],
       "plain_copies": 1
     },
     {
@@ -18,6 +21,13 @@
       "exe": false,
       "path": "System/Engine.dll",
       "source": "game",
+      "statistics_clocks": [
+        "0x983BA990", "0x983BAC5D", "0x983C5EB9", "0x983C5ED1", "0x983C5F9E", "0x983C5FA6", "0x983CD6BD", "0x983CD771",
+        "0x983FF13D", "0x983FF595", "0x983FFC75", "0x983FFF00", "0x9840B698", "0x9840B9E5", "0x9842DEF2", "0x9842E41F",
+        "0x9842E486", "0x98444AC1", "0x98444BC7", "0x98463217", "0x984639BA", "0x9846DF82", "0x9846E046", "0x9846E571",
+        "0x9846EEB1", "0x9846F08E", "0x9846F1CD", "0x98480870", "0x9848092D", "0x984B71F7", "0x984B7591", "0x984DC8F1",
+        "0x984DCB32", "0x984F29CD", "0x984F2CFB", "0x984F2E90", "0x984F2EC0", "0x984F2EE1"
+      ],
       "plain_copies": 1,
       "setjmp_calls": 2
     },
@@ -108,6 +118,12 @@
       "exe": false,
       "path": "System/D3DDrv.dll",
       "source": "game",
+      "statistics_clocks": [
+        "0x98B81A46", "0x98B81AD0", "0x98B81C19", "0x98B81E1C", "0x98B82778", "0x98B82B80", "0x98B82F48", "0x98B82FDB",
+        "0x98B833D8", "0x98B834D7", "0x98B835BA", "0x98B83766", "0x98B83908", "0x98B83A0C", "0x98B83F22", "0x98B84511",
+        "0x98B845EC", "0x98B849E8", "0x98B84B98", "0x98B84CF7", "0x98B850C6", "0x98B85314", "0x98B856EA", "0x98B85DF2",
+        "0x98B85E17", "0x98B860F5", "0x98B8611A", "0x98B86173", "0x98B86198", "0x98B8621C", "0x98B88638", "0x98B88668"
+      ],
       "plain_copies": 1
     },
     {
@@ -118,6 +134,9 @@
       "exe": false,
       "path": "System/FPSGame.dll",
       "source": "game",
+      "statistics_clocks": [
+        "0x98C4A113", "0x98C4A239", "0x98C4A285", "0x98C4A2E2", "0x98C4A404", "0x98C4A433", "0x98C4BE87", "0x98C4C156"
+      ],
       "jump_tables": [
         {
           "address": "0x98c52de4",
@@ -212,5 +231,6 @@
       "source": "game"
     }
   ],
-  "jump_tables_note": "The tail tables of the CRT's memcpy and memmove: indexed by a negative count (-7 to 0), which the decoder cannot bound."
+  "jump_tables_note": "The tail tables of the CRT's memcpy and memmove: indexed by a negative count (-7 to 0), which the decoder cannot bound.",
+  "statistics_clocks_note": "Readings of the processor's clock (rdtsc) that only feed the times on the engine's stat pages. They are lifted as 0; the readings that make up the game's time stay."
 }

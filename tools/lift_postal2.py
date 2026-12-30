@@ -276,6 +276,20 @@ def guest_setjmp(pe, out, expected):
         raise ValueError(f"{count} calls of _setjmp3, expected {expected}")
 
 
+def statistics_clocks(out, addresses):
+    """The listed rdtsc instructions give 0: each is a slow reading for a page of statistics that nobody opens."""
+    listed, seen = {f"{int(a, 0):08X}" for a in addresses}, set()
+    reading = re.compile(r"= __rdtsc\(\);(?=[^\n]*/\* 0x([0-9A-F]{8}): rdtsc)")
+    for path in sorted(out.glob("functions_*.c")) if listed else ():
+        text = path.read_text(encoding="utf-8")
+        found = listed & set(reading.findall(text))     # an instruction can be in several bodies
+        if found:
+            path.write_text(reading.sub(lambda m: "= 0;" if m[1] in found else m[0], text), encoding="utf-8")
+            seen |= found
+    if listed != seen:
+        raise ValueError(f"no rdtsc at {', '.join(sorted(listed - seen))}")
+
+
 def run(log, *command):
     with open(log, "w", encoding="utf-8") as out:
         code = subprocess.run([sys.executable, *map(str, command)], stdout=out, stderr=subprocess.STDOUT, cwd=ROOT,
@@ -355,6 +369,7 @@ def lift(spec):
         if old.name not in report["sources"]:
             old.unlink()
     guest_setjmp(pe, out, spec.get("setjmp_calls", 0))
+    statistics_clocks(out, spec.get("statistics_clocks", ()))
     report.update(status="GENERATED", module=file, original_sha256=spec["sha256"],
                   image_sha256=digest(image.read_bytes()), rejected_entries=rejected,
                   dropped_roots=[hex(r) for r in sorted(roots - kept)], jump_stubs=len(stubs),
